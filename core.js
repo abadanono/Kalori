@@ -54,31 +54,31 @@ const FOODS={
  butter:{n:'زبدة',e:'Butter',v:[717,.9,.1,81.1],s:10,step:5},
 };
 const MEALS=[
- {id:'am',n:'الصباح',e:'Morning',w:'أول ما تقوم',we:'When you wake up',pi:'#fff',tip:'هذي طاقتك في الجيم، لا تفوّتها حتى لو ما جعت.',te:'This is your gym energy. Eat it even if you are not hungry.'},
+ {id:'am',n:'الصباح',e:'Morning',w:'أول ما تقوم',we:'When you wake up',pi:'#fff',tip:'متوسطة عشان تنهضم قبل الجيم بساعة ونص. لا تفوّتها، هذي طاقتك.',te:'Medium sized, so it settles an hour and a half before the gym. Do not skip it, this is your energy.'},
  {id:'pre',n:'قبل الجيم',e:'Before the gym',w:'مع القهوة وأنت طالع',we:'With your coffee, on the way out',pi:'#1b1718',tip:'السكر في القهوة سعرات زيادة، خلّها سادة.',te:'Sugar in coffee is extra calories. Keep it black.'},
  {id:'post',n:'بعد الجيم',e:'After the gym',w:'أول ما ترجع',we:'As soon as you are back',pi:'#1b1718',pb:'#8a8283',tip:'اخلط السكوب مع الماء. ما يلزمك تنتظر 30 دقيقة، لو جعت ابدأ الغداء على طول.',te:'Mix the scoop with water. No need to wait 30 minutes: if you are hungry, start lunch right away.'},
  {id:'lun',n:'الغداء',e:'Lunch',w:'بعد البروتين',we:'After the protein',pi:'#fff',tip:'',te:''},
  {id:'din',n:'العشاء',e:'Dinner',w:'آخر وجبة',we:'Last meal',pi:'#fff',tip:'',te:''},
 ];
 const BASE=[
- {id:'oats',m:'am',f:'oats',g:100},
+ {id:'oats',m:'am',f:'oats',g:70},
  {id:'egg',m:'am',f:'egg',g:100},
  {id:'milk',m:'am',f:'milk',g:200},
  {id:'ban',m:'am',f:'banana',g:120},
- {id:'nuts',m:'am',f:'nuts',g:30},
+ {id:'nuts',m:'am',f:'nuts',g:20},
  {id:'ban2',m:'pre',f:'banana',g:120},
  {id:'cof',m:'pre',f:'coffee',g:240},
  {id:'whey',m:'post',f:'whey',g:30},
  // انشال من الخطة، ويبقى هنا عشان الأيام القديمة اللي انسجل فيها
  {id:'milk2',m:'post',f:'milk',g:0},
  {id:'rice',m:'lun',f:'rice',g:350},
- {id:'chk',m:'lun',f:'chicken',g:130},
+ {id:'chk',m:'lun',f:'chicken',g:140},
  {id:'sal',m:'lun',f:'salad',g:150,why:'ألياف ومعادن',ye:'Fibre and minerals'},
- {id:'oil',m:'lun',f:'oil',g:10,why:'زيت الطبخ محسوب هنا',ye:'Your cooking oil counts here'},
+ {id:'oil',m:'lun',f:'oil',g:15,why:'زيت الطبخ محسوب هنا',ye:'Your cooking oil counts here'},
  {id:'rice2',m:'din',f:'rice',g:350},
- {id:'chk2',m:'din',f:'chicken',g:130},
+ {id:'chk2',m:'din',f:'chicken',g:140},
  {id:'sal2',m:'din',f:'salad',g:150},
- {id:'oil2',m:'din',f:'oil',g:5},
+ {id:'oil2',m:'din',f:'oil',g:10},
 ];
 // القياسات تنكتب في أول فتحة وتبقى على الجوال، ما فيه قيم شخصية هنا
 const START={kg:0,cm:0,age:0,sex:'m',days:5,goal:'recomp',adj:-110,adjAt:'',over:{},at:0};
