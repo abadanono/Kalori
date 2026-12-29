@@ -8,7 +8,7 @@ const FOODS={
  milk:{n:'حليب كامل الدسم',e:'Whole milk',v:[63,3.3,4.9,3.4],s:250,ml:1,step:50},
  banana:{n:'موز (بدون قشر)',e:'Banana (peeled)',v:[89,1.1,22.8,.3],s:120,u:PIECE(120,'banana')},
  coffee:{n:'قهوة سوداء بدون سكر',e:'Black coffee, no sugar',v:[1,.1,0,0],s:240,ml:1,step:60},
- whey:{n:'بروتين واي',e:'Whey protein',v:[400,80,10,5],s:30,step:15,u:U(30,'سكوب','سكوبين','سكوبات','scoop','scoops')},
+ whey:{n:'بروتين واي',e:'Whey protein',v:[370,86.67,2.3,1.7],s:30,step:15,u:U(30,'سكوب','سكوبين','سكوبات','scoop','scoops')},
  rice:{n:'رز أبيض (مطبوخ)',e:'White rice (cooked)',v:[130,2.7,28.2,.3],s:250,step:10},
  chicken:{n:'صدر دجاج (مطبوخ)',e:'Chicken breast (cooked)',v:[165,31,0,3.6],s:150,step:10},
  salad:{n:'سلطة خضار',e:'Vegetable salad',v:[18,.9,3.6,.2],s:150,step:50},
