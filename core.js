@@ -54,10 +54,10 @@ const FOODS={
  butter:{n:'زبدة',e:'Butter',v:[717,.9,.1,81.1],s:10,step:5},
 };
 const MEALS=[
- {id:'am',n:'الصباح',e:'Morning',w:'أول ما تقوم',we:'When you wake up',pi:'#fff',tip:'متوسطة عشان تنهضم قبل الجيم بساعة ونص. لا تفوّتها، هذي طاقتك.',te:'Medium sized, so it settles an hour and a half before the gym. Do not skip it, this is your energy.'},
+ {id:'am',n:'الصباح',e:'Morning',w:'أول ما تقوم',we:'When you wake up',pi:'#fff',tip:'متوسطة عشان تنهضم قبل الجيم بساعة ونص إلى ساعتين. لا تفوّتها، هذي طاقتك.',te:'Medium sized, so it settles in the hour and a half to two hours before the gym. Do not skip it, this is your energy.'},
  {id:'pre',n:'قبل الجيم',e:'Before the gym',w:'مع القهوة وأنت طالع',we:'With your coffee, on the way out',pi:'#1b1718',tip:'السكر في القهوة سعرات زيادة، خلّها سادة.',te:'Sugar in coffee is extra calories. Keep it black.'},
  {id:'post',n:'بعد الجيم',e:'After the gym',w:'أول ما ترجع',we:'As soon as you are back',pi:'#1b1718',pb:'#8a8283',tip:'اخلط السكوب مع الماء. ما يلزمك تنتظر 30 دقيقة، لو جعت ابدأ الغداء على طول.',te:'Mix the scoop with water. No need to wait 30 minutes: if you are hungry, start lunch right away.'},
- {id:'lun',n:'الغداء',e:'Lunch',w:'بعد البروتين',we:'After the protein',pi:'#fff',tip:'',te:''},
+ {id:'lun',n:'الغداء',e:'Lunch',w:'بعد البروتين',we:'After the protein',pi:'#fff',tip:'اللبن أو الزبادي مع الرز يشبّعك بكمية أقل.',te:'Yogurt with the rice fills you up on a smaller portion.'},
  {id:'din',n:'العشاء',e:'Dinner',w:'آخر وجبة',we:'Last meal',pi:'#fff',tip:'',te:''},
 ];
 const BASE=[
@@ -69,19 +69,22 @@ const BASE=[
  {id:'ban2',m:'pre',f:'banana',g:120},
  {id:'cof',m:'pre',f:'coffee',g:240},
  {id:'whey',m:'post',f:'whey',g:30},
- // انشال من الخطة، ويبقى هنا عشان الأيام القديمة اللي انسجل فيها
- {id:'milk2',m:'post',f:'milk',g:0},
- {id:'rice',m:'lun',f:'rice',g:350},
- {id:'chk',m:'lun',f:'chicken',g:140},
- {id:'sal',m:'lun',f:'salad',g:150,why:'ألياف ومعادن',ye:'Fibre and minerals'},
+ {id:'rice',m:'lun',f:'rice',g:250},
+ {id:'chk',m:'lun',f:'chicken',g:150},
+ {id:'yog',m:'lun',f:'yog',g:170,why:'يشبّع ويزيد البروتين مع رز أقل',ye:'Filling, and adds protein with less rice'},
+ {id:'org',m:'lun',f:'orange',g:130,why:'فيتامين C، لأن الخطة بدون خضار',ye:'Vitamin C, since the plan has no vegetables'},
  {id:'oil',m:'lun',f:'oil',g:15,why:'زيت الطبخ محسوب هنا',ye:'Your cooking oil counts here'},
- {id:'rice2',m:'din',f:'rice',g:350},
- {id:'chk2',m:'din',f:'chicken',g:140},
- {id:'sal2',m:'din',f:'salad',g:150},
+ {id:'rice2',m:'din',f:'rice',g:250},
+ {id:'chk2',m:'din',f:'chicken',g:150},
+ {id:'apl',m:'din',f:'apple',g:180,why:'ألياف بدل الخضار',ye:'Fibre in place of vegetables'},
  {id:'oil2',m:'din',f:'oil',g:10},
+ // انشالت من الخطة، وتبقى هنا عشان الأيام القديمة اللي انسجلت فيها
+ {id:'milk2',m:'post',f:'milk',g:0},
+ {id:'sal',m:'lun',f:'salad',g:0},
+ {id:'sal2',m:'din',f:'salad',g:0},
 ];
 // القياسات تنكتب في أول فتحة وتبقى على الجوال، ما فيه قيم شخصية هنا
-const START={kg:0,cm:0,age:0,sex:'m',days:5,goal:'recomp',adj:-110,adjAt:'',over:{},at:0};
+const START={kg:0,cm:0,age:0,sex:'m',days:5,goal:'recomp',adj:-260,adjAt:'',over:{},pv:2,at:0};
 const ACT={2:1.4,3:1.45,4:1.5,5:1.55,6:1.6},GOAL={lean:1.05,recomp:1,cut:.85};
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),rnd=(x,s)=>Math.round(x/s)*s;
 const nut=(v,g)=>v.map(x=>x*g/100);
@@ -97,10 +100,11 @@ function makePlan(p){
   const gap=()=>t-sumOf(L)[0];
   const flex=(ids,lo,hi,st)=>{for(let r=0;r<3;r++){const free=ids.filter(i=>o[i]==null&&(gap()>0?by[i].g<hi:by[i].g>lo));if(!free.length)return;
     const w=free.reduce((a,i)=>a+Math.max(by[i].g,1),0),d=gap();for(const i of free){const x=by[i];x.g=clamp(rnd(x.g+d*(Math.max(x.g,1)/w)/x.v[0]*100,st),lo,hi)}}};
-  flex(['rice','rice2'],120,450,10);
-  if(Math.abs(gap())>25)flex(['oats'],50,120,5);
+  flex(['rice','rice2'],120,300,10);
+  if(Math.abs(gap())>25)flex(['oats'],50,100,5);
   if(Math.abs(gap())>45)flex(['oil','oil2'],0,15,5);
-  if(Math.abs(gap())>45)flex(['nuts'],15,50,5);
+  if(Math.abs(gap())>25)flex(['nuts'],10,40,5);
+  if(gap()>25)flex(['rice','rice2'],120,450,10);
   return L;
 }
 const dayNo=k=>{const[y,m,d]=k.split('-').map(Number);return Math.round(Date.UTC(y,m-1,d)/864e5)};
@@ -129,6 +133,8 @@ function clean(o){
   const p=o.profile||{};
   if(okN(p.kg,35,250)&&okN(p.cm,130,230)&&okN(p.age,18,90)){
     s.profile={...START,kg:p.kg,cm:p.cm,age:p.age,sex:p.sex==='f'?'f':'m',days:ACT[p.days]?p.days:5,goal:GOAL[p.goal]?p.goal:'recomp',adj:okN(p.adj,-1500,1500)?p.adj:0,adjAt:DAY.test(p.adjAt)?p.adjAt:'',at:1};
+    // خطة 2 تبدأ بسعرات أقل. اللي ما عدّل سعراته ينتقل لها مرة وحدة
+    if(p.pv!==2&&s.profile.goal==='recomp'&&s.profile.adj===-110)s.profile.adj=START.adj;
     s.profile.over=Object.fromEntries(BASE.filter(b=>okN(p.over?.[b.id],0,3000)).map(b=>[b.id,p.over[b.id]]));
   }
   for(const[k,d]of Object.entries(o.days||{})){if(!DAY.test(k)||!d||typeof d!=='object')continue;
