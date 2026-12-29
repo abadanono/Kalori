@@ -63,7 +63,7 @@ const MEALS=[
 const BASE=[
  {id:'oats',m:'am',f:'oats',g:100},
  {id:'egg',m:'am',f:'egg',g:100},
- {id:'milk',m:'am',f:'milk',g:300},
+ {id:'milk',m:'am',f:'milk',g:200},
  {id:'ban',m:'am',f:'banana',g:120},
  {id:'ban2',m:'pre',f:'banana',g:120},
  {id:'cof',m:'pre',f:'coffee',g:240},
@@ -71,11 +71,11 @@ const BASE=[
  // انشال من الخطة، ويبقى هنا عشان الأيام القديمة اللي انسجل فيها
  {id:'milk2',m:'post',f:'milk',g:0},
  {id:'rice',m:'lun',f:'rice',g:350},
- {id:'chk',m:'lun',f:'chicken',g:120},
+ {id:'chk',m:'lun',f:'chicken',g:130},
  {id:'sal',m:'lun',f:'salad',g:150,why:'ألياف ومعادن',ye:'Fibre and minerals'},
  {id:'oil',m:'lun',f:'oil',g:10,why:'زيت الطبخ محسوب هنا',ye:'Your cooking oil counts here'},
  {id:'rice2',m:'din',f:'rice',g:350},
- {id:'chk2',m:'din',f:'chicken',g:120},
+ {id:'chk2',m:'din',f:'chicken',g:130},
  {id:'sal2',m:'din',f:'salad',g:150},
  {id:'oil2',m:'din',f:'oil',g:5},
  {id:'nuts',m:'din',f:'nuts',g:30,why:'بعد العشاء، مو قبل الجيم',ye:'After dinner, not before the gym'},
