@@ -56,19 +56,20 @@ const FOODS={
 const MEALS=[
  {id:'am',n:'الصباح',e:'Morning',w:'أول ما تقوم',we:'When you wake up',pi:'#fff',tip:'هذي طاقتك في الجيم، لا تفوّتها حتى لو ما جعت.',te:'This is your gym energy. Eat it even if you are not hungry.'},
  {id:'pre',n:'قبل الجيم',e:'Before the gym',w:'مع القهوة وأنت طالع',we:'With your coffee, on the way out',pi:'#1b1718',tip:'السكر في القهوة سعرات زيادة، خلّها سادة.',te:'Sugar in coffee is extra calories. Keep it black.'},
- {id:'post',n:'بعد الجيم',e:'After the gym',w:'أول ما ترجع',we:'As soon as you are back',pi:'#1b1718',pb:'#8a8283',tip:'اخلط السكوب مع الحليب. ما يلزمك تنتظر 30 دقيقة، لو جعت ابدأ الغداء على طول.',te:'Mix the scoop with the milk. No need to wait 30 minutes: if you are hungry, start lunch right away.'},
+ {id:'post',n:'بعد الجيم',e:'After the gym',w:'أول ما ترجع',we:'As soon as you are back',pi:'#1b1718',pb:'#8a8283',tip:'اخلط السكوب مع الماء. ما يلزمك تنتظر 30 دقيقة، لو جعت ابدأ الغداء على طول.',te:'Mix the scoop with water. No need to wait 30 minutes: if you are hungry, start lunch right away.'},
  {id:'lun',n:'الغداء',e:'Lunch',w:'بعد البروتين',we:'After the protein',pi:'#fff',tip:'',te:''},
  {id:'din',n:'العشاء',e:'Dinner',w:'آخر وجبة',we:'Last meal',pi:'#fff',tip:'المكسرات هنا أفضل من الصباح، دهونها بطيئة الهضم وتثقّلك قبل التمرين.',te:'Nuts fit better here than in the morning. Their fat digests slowly and weighs you down before training.'},
 ];
 const BASE=[
- {id:'oats',m:'am',f:'oats',g:80},
+ {id:'oats',m:'am',f:'oats',g:100},
  {id:'egg',m:'am',f:'egg',g:100},
- {id:'milk',m:'am',f:'milk',g:250},
+ {id:'milk',m:'am',f:'milk',g:300},
  {id:'ban',m:'am',f:'banana',g:120},
  {id:'ban2',m:'pre',f:'banana',g:120},
  {id:'cof',m:'pre',f:'coffee',g:240},
  {id:'whey',m:'post',f:'whey',g:30},
- {id:'milk2',m:'post',f:'milk',g:250,why:'سعرات وبروتين بدون ما تحس بشبع زايد',ye:'Calories and protein without feeling stuffed'},
+ // انشال من الخطة، ويبقى هنا عشان الأيام القديمة اللي انسجل فيها
+ {id:'milk2',m:'post',f:'milk',g:0},
  {id:'rice',m:'lun',f:'rice',g:350},
  {id:'chk',m:'lun',f:'chicken',g:120},
  {id:'sal',m:'lun',f:'salad',g:150,why:'ألياف ومعادن',ye:'Fibre and minerals'},
