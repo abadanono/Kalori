@@ -1,8 +1,8 @@
 # سعراتي · Kalori
 
-حساب السعرات والبروتين حسب وجبات يوم الجيم: الصباح، قبل الجيم، بعد الجيم، الغداء، العشاء. يعمل بدون إنترنت، وكل البيانات تبقى على الجوال.
+حساب السعرات والبروتين حسب وجبات يوم الجيم: الصباح، قبل الجيم، بعد الجيم، الغداء، العشاء. عربي وإنجليزي، يعمل بدون إنترنت، وكل البيانات تبقى على الجوال.
 
-A calorie and protein tracker built around a training day. Arabic, offline, no accounts, no server.
+A calorie and protein tracker built around a training day. Arabic and English, offline, no accounts, no server.
 
 - Plain HTML, CSS and JavaScript, no build step.
 - `core.js` holds the foods, the plan and the sums. `app.js` is the interface. `sw.js` keeps the app on the phone.

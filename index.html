@@ -41,6 +41,13 @@ button{cursor:pointer;background:none;border:0;padding:0;touch-action:manipulati
 .day button:disabled{opacity:.35}
 .day svg{width:20px;height:20px}
 .hg{display:grid;gap:6px;align-items:center}
+.nm{display:flex;align-items:center;gap:10px}
+.top,.lg{position:relative;z-index:1}
+.lg{min-height:44px;font-size:14px;font-weight:600;padding:0 2px;color:#fff;text-decoration:underline;text-underline-offset:4px}
+.hero .in>.lg{float:inline-end;margin-inline-start:12px}
+[dir=ltr] .day svg{transform:scaleX(-1)}
+.day span{white-space:nowrap}
+@media(max-width:374px){.top h1{font-size:21px}.day button{width:38px}.nm{gap:7px}}
 .big{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px;padding-top:6px}
 .big .num{font-size:clamp(60px,19vw,84px);font-weight:700;line-height:1}
 .big span:last-child{font-weight:500;font-size:17px}
@@ -157,107 +164,107 @@ details summary{min-height:44px;display:flex;align-items:center;font-weight:600;
 <body>
 <main>
 <section id="v-setup" hidden>
-  <header class="hero"><div class="in"><h1 class="ttl">سعراتي</h1><p class="lead">اكتب قياساتك مرة وحدة، ويطلع لك كم تاكل من كل صنف. كل شيء يبقى على جوالك.</p></div></header>
-  <section class="blk sec" id="hint"><div class="in"><h2>أول شيء: أضفه للشاشة الرئيسية</h2><p>اضغط زر المشاركة في سفاري، ثم «إضافة إلى الشاشة الرئيسية»، وافتحه من الأيقونة. التطبيق هناك له بيانات مستقلة عن سفاري، فابدأ التسجيل منها.</p></div></section>
-  <section class="blk sec"><div class="in"><h2>قياساتك</h2><form id="sf"><div class="frm">
-    <label>الوزن (كجم)<input type="text" inputmode="decimal" id="s-kg" autocomplete="off"></label>
-    <label>الطول (سم)<input type="text" inputmode="decimal" id="s-cm" autocomplete="off"></label>
-    <label>العمر<input type="text" inputmode="numeric" id="s-age" autocomplete="off"></label>
-    <label>أيام الجيم في الأسبوع<select id="s-days"><option>2</option><option>3</option><option>4</option><option selected>5</option><option>6</option></select></label>
-    <label>الجنس<select id="s-sex"><option value="m">ذكر</option><option value="f">أنثى</option></select></label>
-    <label class="w">الهدف<select id="s-goal"><option value="recomp">وزن ثابت: عضل أكثر ودهون أقل</option><option value="lean">تضخيم نظيف: زيادة 5% فقط</option><option value="cut">تنشيف: نقص 15%</option></select></label>
-  </div><p id="s-e" role="alert" class="ft" style="padding-block:8px 0"></p><div class="btns" style="margin-top:8px"><button class="btn main" id="s-save">احسب خطتي</button><button type="button" class="btn" id="s-imp">عندي نسخة احتياطية</button></div></form></div></section>
+  <header class="hero"><div class="in"><button type="button" class="lg">English</button><h1 class="ttl" data-en="Kalori">سعراتي</h1><p class="lead" data-en="Enter your measurements once and see how much of each food to eat. Everything stays on your phone.">اكتب قياساتك مرة وحدة، ويطلع لك كم تاكل من كل صنف. كل شيء يبقى على جوالك.</p></div></header>
+  <section class="blk sec" id="hint"><div class="in"><h2 data-en="First: add it to your Home Screen">أول شيء: أضفه للشاشة الرئيسية</h2><p data-en="In Safari tap Share, then Add to Home Screen, and open it from the icon. The app there keeps its own data, separate from Safari, so start logging there.">اضغط زر المشاركة في سفاري، ثم «إضافة إلى الشاشة الرئيسية»، وافتحه من الأيقونة. التطبيق هناك له بيانات مستقلة عن سفاري، فابدأ التسجيل منها.</p></div></section>
+  <section class="blk sec"><div class="in"><h2 data-en="Your measurements">قياساتك</h2><form id="sf"><div class="frm">
+    <label><span data-en="Weight (kg)">الوزن (كجم)</span><input type="text" inputmode="decimal" id="s-kg" autocomplete="off"></label>
+    <label><span data-en="Height (cm)">الطول (سم)</span><input type="text" inputmode="decimal" id="s-cm" autocomplete="off"></label>
+    <label><span data-en="Age">العمر</span><input type="text" inputmode="numeric" id="s-age" autocomplete="off"></label>
+    <label><span data-en="Gym days a week">أيام الجيم في الأسبوع</span><select id="s-days"><option>2</option><option>3</option><option>4</option><option selected>5</option><option>6</option></select></label>
+    <label><span data-en="Sex">الجنس</span><select id="s-sex"><option value="m" data-en="Male">ذكر</option><option value="f" data-en="Female">أنثى</option></select></label>
+    <label class="w"><span data-en="Goal">الهدف</span><select id="s-goal"><option value="recomp" data-en="Steady weight: more muscle, less fat">وزن ثابت: عضل أكثر ودهون أقل</option><option value="lean" data-en="Lean bulk: only 5% extra">تضخيم نظيف: زيادة 5% فقط</option><option value="cut" data-en="Cut: 15% less">تنشيف: نقص 15%</option></select></label>
+  </div><p id="s-e" role="alert" class="ft" style="padding-block:8px 0"></p><div class="btns" style="margin-top:8px"><button class="btn main" id="s-save" data-en="Work out my plan">احسب خطتي</button><button type="button" class="btn" id="s-imp" data-en="I have a backup">عندي نسخة احتياطية</button></div></form></div></section>
 </section>
 <section id="v-today">
   <header class="hero"><div class="in">
-    <div class="top"><h1>سعراتي</h1>
-      <div class="day"><button id="prev" aria-label="اليوم السابق"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3l7 7-7 7"/></svg></button><span id="dname"></span><button id="next" aria-label="اليوم التالي"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3l-7 7 7 7"/></svg></button></div></div>
+    <div class="top"><div class="nm"><h1 data-en="Kalori">سعراتي</h1><button type="button" class="lg">English</button></div>
+      <div class="day"><button id="prev" aria-label="اليوم السابق" data-en-l="Previous day"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3l7 7-7 7"/></svg></button><span id="dname"></span><button id="next" aria-label="اليوم التالي" data-en-l="Next day"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3l-7 7 7 7"/></svg></button></div></div>
     <div class="hg"><p class="big" aria-live="polite"><span class="num" id="left"></span><span id="leftl"></span></p>
-    <svg id="bar" viewBox="0 0 360 128" role="img" aria-label="بار حديد، كل وجبة قرص يتعبّى لما تأكلها"></svg></div>
+    <svg id="bar" viewBox="0 0 360 128" role="img" aria-label="بار حديد، كل وجبة قرص يتعبّى لما تأكلها" data-en-l="A barbell. Each meal is a plate that fills up as you eat it"></svg></div>
     <div class="mac" id="mac"></div>
   </div></header>
   <section class="blk"><div class="in water">
-    <div><h2>الماء</h2><p id="wt"></p></div>
+    <div><h2 data-en="Water">الماء</h2><p id="wt"></p></div>
     <div class="segs" id="segs"></div>
-    <div class="btns"><button class="btn sq" id="wm" aria-label="أنقص 250 مل">−</button><button class="btn" id="w1">+250 مل</button><button class="btn" id="w2">+500 مل</button></div>
+    <div class="btns"><button class="btn sq" id="wm" aria-label="أنقص 250 مل" data-en-l="Remove 250 ml">−</button><button class="btn" id="w1" data-en="+250 ml">+250 مل</button><button class="btn" id="w2" data-en="+500 ml">+500 مل</button></div>
   </div></section>
   <div id="meals"></div>
 </section>
 
 <section id="v-plan" hidden>
   <header class="hero"><div class="in">
-    <h1 class="ttl" id="pt"></h1><p class="lead" id="pl"></p><div class="cmp" id="cmp"></div>
+    <button type="button" class="lg">English</button><h1 class="ttl" id="pt"></h1><p class="lead" id="pl"></p><div class="cmp" id="cmp"></div>
   </div></header>
-  <section class="blk sec"><div class="in"><h2>حصتك اليومية</h2><div class="m3" id="m3"></div></div></section>
-  <section class="blk sec"><div class="in"><h2>كم تاكل من كل صنف، ومتى</h2>
-    <table><thead><tr><th>الصنف</th><th>الكمية</th></tr></thead><tbody id="tb"></tbody></table>
-    <p class="ft">الرز والدجاج موزونين بعد الطبخ، والشوفان جاف. القيم الغذائية تقريبية من جداول USDA.</p>
-    <button class="btn" id="rst" hidden>رجّع كميات الخطة الأصلية</button>
+  <section class="blk sec"><div class="in"><h2 data-en="Your daily share">حصتك اليومية</h2><div class="m3" id="m3"></div></div></section>
+  <section class="blk sec"><div class="in"><h2 data-en="How much of each food, and when">كم تاكل من كل صنف، ومتى</h2>
+    <table><thead><tr><th data-en="Food">الصنف</th><th data-en="Amount">الكمية</th></tr></thead><tbody id="tb"></tbody></table>
+    <p class="ft" data-en="Rice and chicken are weighed cooked, oats dry. Food values are approximate, from USDA tables.">الرز والدجاج موزونين بعد الطبخ، والشوفان جاف. القيم الغذائية تقريبية من جداول USDA.</p>
+    <button class="btn" id="rst" hidden data-en="Restore the original amounts">رجّع كميات الخطة الأصلية</button>
   </div></section>
-  <section class="blk sec"><div class="in"><h2>عدّل بياناتك</h2>
+  <section class="blk sec"><div class="in"><h2 data-en="Edit your details">عدّل بياناتك</h2>
     <form id="pf"><div class="frm">
-      <label>الوزن (كجم)<input type="text" inputmode="decimal" id="f-kg" autocomplete="off"></label>
-      <label>الطول (سم)<input type="text" inputmode="decimal" id="f-cm" autocomplete="off"></label>
-      <label>العمر<input type="text" inputmode="numeric" id="f-age" autocomplete="off"></label>
-      <label>أيام الجيم في الأسبوع<select id="f-days"><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
-      <label>الجنس<select id="f-sex"><option value="m">ذكر</option><option value="f">أنثى</option></select></label>
-      <label class="w">الهدف<select id="f-goal"><option value="recomp">وزن ثابت: عضل أكثر ودهون أقل</option><option value="lean">تضخيم نظيف: زيادة 5% فقط</option><option value="cut">تنشيف: نقص 15%</option></select></label>
-    </div><p id="fe" role="alert" class="ft" style="padding-block:8px 0"></p><button class="btn main" id="f-save" style="margin-top:8px">احسب من جديد</button></form>
+      <label><span data-en="Weight (kg)">الوزن (كجم)</span><input type="text" inputmode="decimal" id="f-kg" autocomplete="off"></label>
+      <label><span data-en="Height (cm)">الطول (سم)</span><input type="text" inputmode="decimal" id="f-cm" autocomplete="off"></label>
+      <label><span data-en="Age">العمر</span><input type="text" inputmode="numeric" id="f-age" autocomplete="off"></label>
+      <label><span data-en="Gym days a week">أيام الجيم في الأسبوع</span><select id="f-days"><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
+      <label><span data-en="Sex">الجنس</span><select id="f-sex"><option value="m" data-en="Male">ذكر</option><option value="f" data-en="Female">أنثى</option></select></label>
+      <label class="w"><span data-en="Goal">الهدف</span><select id="f-goal"><option value="recomp" data-en="Steady weight: more muscle, less fat">وزن ثابت: عضل أكثر ودهون أقل</option><option value="lean" data-en="Lean bulk: only 5% extra">تضخيم نظيف: زيادة 5% فقط</option><option value="cut" data-en="Cut: 15% less">تنشيف: نقص 15%</option></select></label>
+    </div><p id="fe" role="alert" class="ft" style="padding-block:8px 0"></p><button class="btn main" id="f-save" style="margin-top:8px" data-en="Work it out again">احسب من جديد</button></form>
   </div></section>
-  <section class="blk sec"><div class="in"><h2>دهون الخصر والمعدة</h2>
-    <ul><li>ما فيه أكل ولا تمرين ينزّل الدهون من الخصر وحده. الجسم هو اللي يختار من وين يسحب، والخصر عند أغلب الرجال آخر مكان.</li>
-    <li>مع «وزن ثابت» العضل يزيد والدهون تنقص، فالميزان ما يتحرك. تقدّمك يبان في الخصر وفي أوزان التمرين، مو في الميزان.</li>
-    <li>قِس خصرك عند السرّة مرة في الأسبوع وسجله في «متابعتي». إذا زاد، التطبيق يقترح ينقص لك السعرات.</li>
-    <li>لو خصرك مليان الآن، ابدأ بهدف «تنشيف» 8 أسابيع، وبعدها ارجع إلى «وزن ثابت».</li></ul></div></section>
-  <section class="blk sec"><div class="in"><h2>طريقة الوزن</h2>
-    <ul><li>100 جم رز ناشف يصير حوالي 280 جم بعد الطبخ.</li><li>200 جم صدر دجاج ني يصير حوالي 150 جم بعد الطبخ.</li>
-    <li>الزيت اللي تطبخ فيه محسوب ضمن زيت الزيتون، لا تزيد فوقه.</li>
-    <li>يوم الراحة كُل نفس الكميات. العضل يُبنى وأنت مرتاح.</li>
-    <li>لو عندك سكري أو مشكلة كلى، راجع طبيبك قبل ما تغيّر أكلك.</li></ul></div></section>
-  <section class="blk sec"><div class="in"><h2>النسخة الاحتياطية</h2><p id="bk"></p>
-    <div class="btns" style="margin-top:10px"><button class="btn main" id="b-exp">احفظ نسخة</button><button class="btn" id="b-imp">استرجع نسخة</button></div></div></section>
+  <section class="blk sec"><div class="in"><h2 data-en="Waist and belly fat">دهون الخصر والمعدة</h2>
+    <ul><li data-en="No food or exercise takes fat off the waist alone. Your body chooses where it draws from, and for most men the waist comes last.">ما فيه أكل ولا تمرين ينزّل الدهون من الخصر وحده. الجسم هو اللي يختار من وين يسحب، والخصر عند أغلب الرجال آخر مكان.</li>
+    <li data-en="With “Steady weight”, muscle goes up and fat goes down, so the scale barely moves. Look for progress in your waist and your lifts, not the scale.">مع «وزن ثابت» العضل يزيد والدهون تنقص، فالميزان ما يتحرك. تقدّمك يبان في الخصر وفي أوزان التمرين، مو في الميزان.</li>
+    <li data-en="Measure your waist at the navel once a week and log it under Progress. If it grows, the app suggests fewer calories.">قِس خصرك عند السرّة مرة في الأسبوع وسجله في «متابعتي». إذا زاد، التطبيق يقترح ينقص لك السعرات.</li>
+    <li data-en="If your waist is large now, start with “Cut” for 8 weeks, then go back to “Steady weight”.">لو خصرك مليان الآن، ابدأ بهدف «تنشيف» 8 أسابيع، وبعدها ارجع إلى «وزن ثابت».</li></ul></div></section>
+  <section class="blk sec"><div class="in"><h2 data-en="How to weigh food">طريقة الوزن</h2>
+    <ul><li data-en="100 g of dry rice becomes about 280 g cooked.">100 جم رز ناشف يصير حوالي 280 جم بعد الطبخ.</li><li data-en="200 g of raw chicken breast becomes about 150 g cooked.">200 جم صدر دجاج ني يصير حوالي 150 جم بعد الطبخ.</li>
+    <li data-en="Your cooking oil is part of the olive oil. Do not add more on top.">الزيت اللي تطبخ فيه محسوب ضمن زيت الزيتون، لا تزيد فوقه.</li>
+    <li data-en="Eat the same amounts on rest days. Muscle is built while you rest.">يوم الراحة كُل نفس الكميات. العضل يُبنى وأنت مرتاح.</li>
+    <li data-en="If you have diabetes or a kidney problem, see your doctor before changing your diet.">لو عندك سكري أو مشكلة كلى، راجع طبيبك قبل ما تغيّر أكلك.</li></ul></div></section>
+  <section class="blk sec"><div class="in"><h2 data-en="Backup">النسخة الاحتياطية</h2><p id="bk"></p>
+    <div class="btns" style="margin-top:10px"><button class="btn main" id="b-exp" data-en="Save a backup">احفظ نسخة</button><button class="btn" id="b-imp" data-en="Restore a backup">استرجع نسخة</button></div></div></section>
   <p class="in ft" id="off"></p>
 </section>
 
 <section id="v-progress" hidden>
-  <header class="hero"><div class="in"><h1 class="ttl" id="gt"></h1><p class="adv" id="ga"></p><button class="btn main" id="gb" hidden></button></div></header>
-  <section class="blk sec"><div class="in"><h2>سجّل قياسك</h2><p>الصباح قبل الأكل، مرتين أو ثلاث في الأسبوع. الخصر مرة تكفي.</p>
-    <form id="bf"><div class="frm"><label>الوزن (كجم)<input type="text" inputmode="decimal" id="b-kg" autocomplete="off"></label><label>الخصر عند السرّة (سم)<input type="text" inputmode="decimal" id="b-w" autocomplete="off"></label></div>
-    <p id="be" role="alert" class="ft" style="padding-block:8px 0"></p><button class="btn main" id="b-save" style="margin-top:8px">احفظ قياس اليوم</button></form></div></section>
+  <header class="hero"><div class="in"><button type="button" class="lg">English</button><h1 class="ttl" id="gt"></h1><p class="adv" id="ga"></p><button class="btn main" id="gb" hidden></button></div></header>
+  <section class="blk sec"><div class="in"><h2 data-en="Log a measurement">سجّل قياسك</h2><p data-en="In the morning before eating, two or three times a week. Once is enough for the waist.">الصباح قبل الأكل، مرتين أو ثلاث في الأسبوع. الخصر مرة تكفي.</p>
+    <form id="bf"><div class="frm"><label><span data-en="Weight (kg)">الوزن (كجم)</span><input type="text" inputmode="decimal" id="b-kg" autocomplete="off"></label><label><span data-en="Waist at the navel (cm)">الخصر عند السرّة (سم)</span><input type="text" inputmode="decimal" id="b-w" autocomplete="off"></label></div>
+    <p id="be" role="alert" class="ft" style="padding-block:8px 0"></p><button class="btn main" id="b-save" style="margin-top:8px" data-en="Save today’s measurement">احفظ قياس اليوم</button></form></div></section>
   <section class="blk sec"><div class="in ch">
-    <div class="fig"><h3>الوزن</h3><svg class="line" id="c1" role="img" aria-label="رسم الوزن"></svg><p class="cap" id="k1"></p></div>
-    <div class="fig"><h3>محيط الخصر</h3><svg class="line" id="c2" role="img" aria-label="رسم محيط الخصر"></svg><p class="cap" id="k2"></p></div></div></section>
-  <section class="blk sec"><div class="in"><h2>سعرات آخر 14 يوم</h2><p class="cap" id="k3"></p><div class="bars" id="bars"></div></div></section>
-  <section class="blk sec"><div class="in"><h2>القياسات</h2><div id="logs"></div></div></section>
+    <div class="fig"><h3 data-en="Weight">الوزن</h3><svg class="line" id="c1" role="img" aria-label="رسم الوزن" data-en-l="Weight chart"></svg><p class="cap" id="k1"></p></div>
+    <div class="fig"><h3 data-en="Waist">محيط الخصر</h3><svg class="line" id="c2" role="img" aria-label="رسم محيط الخصر" data-en-l="Waist chart"></svg><p class="cap" id="k2"></p></div></div></section>
+  <section class="blk sec"><div class="in"><h2 data-en="Calories, last 14 days">سعرات آخر 14 يوم</h2><p class="cap" id="k3"></p><div class="bars" id="bars"></div></div></section>
+  <section class="blk sec"><div class="in"><h2 data-en="Measurements">القياسات</h2><div id="logs"></div></div></section>
 </section>
 </main>
 
-<nav aria-label="الأقسام"><div>
-<a href="#today" data-t="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M1.5 12h21M6 5v14M9.5 7.500v9M18 5v14M14.500 7.500v9"/></svg>اليوم</a>
-<a href="#plan" data-t="plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h14v18H5zM9 8h6M9 12h6M9 16h3"/></svg>خطتي</a>
-<a href="#progress" data-t="progress"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18M4 15l5-5 4 3 7-8"/></svg>متابعتي</a>
+<nav aria-label="الأقسام" data-en-l="Sections"><div>
+<a href="#today" data-t="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M1.5 12h21M6 5v14M9.5 7.500v9M18 5v14M14.500 7.500v9"/></svg><span data-en="Today">اليوم</span></a>
+<a href="#plan" data-t="plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h14v18H5zM9 8h6M9 12h6M9 16h3"/></svg><span data-en="Plan">خطتي</span></a>
+<a href="#progress" data-t="progress"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18M4 15l5-5 4 3 7-8"/></svg><span data-en="Progress">متابعتي</span></a>
 </div></nav>
 
 <dialog id="dq" aria-labelledby="qn"><form method="dialog" class="sh" id="qf">
-  <header><h2 id="qn"></h2><button type="button" class="btn" data-x>إغلاق</button></header>
-  <div class="step"><button type="button" class="btn" id="qm" aria-label="أنقص">−</button><input type="text" inputmode="decimal" id="qi" aria-label="الكمية" autocomplete="off"><button type="button" class="btn" id="qp" aria-label="زِد">+</button></div>
+  <header><h2 id="qn"></h2><button type="button" class="btn" data-x data-en="Close">إغلاق</button></header>
+  <div class="step"><button type="button" class="btn" id="qm" aria-label="أنقص" data-en-l="Decrease">−</button><input type="text" inputmode="decimal" id="qi" aria-label="الكمية" data-en-l="Amount" autocomplete="off"><button type="button" class="btn" id="qp" aria-label="زِد" data-en-l="Increase">+</button></div>
   <p class="kv" id="qk"></p>
-  <label class="chk" id="qa"><input type="checkbox" id="qc">خلّها كميتي الدائمة في الخطة</label>
-  <div class="btns"><button class="btn main" id="qs">احفظ</button><button type="button" class="btn" id="qr">رجّع كمية الخطة</button><button type="button" class="btn" id="qd">احذف</button></div>
+  <label class="chk" id="qa"><input type="checkbox" id="qc"><span data-en="Make this my regular amount in the plan">خلّها كميتي الدائمة في الخطة</span></label>
+  <div class="btns"><button class="btn main" id="qs" data-en="Save">احفظ</button><button type="button" class="btn" id="qr" data-en="Use the plan amount">رجّع كمية الخطة</button><button type="button" class="btn" id="qd" data-en="Delete">احذف</button></div>
 </form></dialog>
 
 <dialog id="da" aria-labelledby="an"><div class="sh">
-  <header><h2 id="an"></h2><button type="button" class="btn" data-x>إغلاق</button></header>
-  <input type="search" id="as" placeholder="ابحث: تمر، تونة، خبز" aria-label="ابحث عن أكل" autocomplete="off">
+  <header><h2 id="an"></h2><button type="button" class="btn" data-x data-en="Close">إغلاق</button></header>
+  <input type="search" id="as" placeholder="ابحث: تمر، تونة، خبز" data-en-p="Search: dates, tuna, bread" aria-label="ابحث عن أكل" data-en-l="Search foods" autocomplete="off">
   <div id="al"></div>
-  <details id="ad"><summary>أكل مو موجود؟ أضفه بنفسك</summary><form id="af"><div class="frm">
-    <label class="w">الاسم<input type="text" id="a-n" maxlength="40" autocomplete="off"></label>
-    <label>السعرات<input type="text" inputmode="decimal" id="a-k" autocomplete="off"></label><label>بروتين (جم)<input type="text" inputmode="decimal" id="a-p" autocomplete="off"></label>
-    <label>كارب (جم)<input type="text" inputmode="decimal" id="a-c" autocomplete="off"></label><label>دهون (جم)<input type="text" inputmode="decimal" id="a-f" autocomplete="off"></label></div>
-    <p id="ae" role="alert" class="ft" style="padding-block:8px 0"></p><button class="btn main" style="margin-top:8px">أضف</button></form></details>
+  <details id="ad"><summary data-en="Food not listed? Add it yourself">أكل مو موجود؟ أضفه بنفسك</summary><form id="af"><div class="frm">
+    <label class="w"><span data-en="Name">الاسم</span><input type="text" id="a-n" maxlength="40" autocomplete="off"></label>
+    <label><span data-en="Calories">السعرات</span><input type="text" inputmode="decimal" id="a-k" autocomplete="off"></label><label><span data-en="Protein (g)">بروتين (جم)</span><input type="text" inputmode="decimal" id="a-p" autocomplete="off"></label>
+    <label><span data-en="Carbs (g)">كارب (جم)</span><input type="text" inputmode="decimal" id="a-c" autocomplete="off"></label><label><span data-en="Fat (g)">دهون (جم)</span><input type="text" inputmode="decimal" id="a-f" autocomplete="off"></label></div>
+    <p id="ae" role="alert" class="ft" style="padding-block:8px 0"></p><button class="btn main" style="margin-top:8px" data-en="Add">أضف</button></form></details>
 </div></dialog>
 <input type="file" id="file" accept=".json,application/json" hidden>
-<dialog id="dc" aria-labelledby="cn"><div class="sh"><h2 id="cn">تسترجع هذي النسخة؟</h2><p id="ct"></p><div class="btns"><button class="btn main" id="cy">استبدل</button><button class="btn" data-x>إلغاء</button></div></div></dialog>
+<dialog id="dc" aria-labelledby="cn"><div class="sh"><h2 id="cn" data-en="Restore this backup?">تسترجع هذي النسخة؟</h2><p id="ct"></p><div class="btns"><button class="btn main" id="cy" data-en="Replace">استبدل</button><button class="btn" data-x data-en="Cancel">إلغاء</button></div></div></dialog>
 <div id="toast" role="status" hidden><span></span><button></button></div>
 
 <script src="core.js"></script>
