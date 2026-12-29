@@ -1,0 +1,245 @@
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const f0=x=>Math.round(x).toLocaleString('en-US'),f1=x=>(Math.round(x*10)/10).toLocaleString('en-US');
+const num=s=>{const t=String(s).replace(/[٠-٩]/g,d=>d.charCodeAt(0)-1632).replace(/[۰-۹]/g,d=>d.charCodeAt(0)-1776).replace(/[٫,،]/g,'.').trim();return/^\d+(\.\d+)?$/.test(t)?+t:NaN};
+const norm=s=>s.replace(/[\u064B-\u0652]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').toLowerCase();
+const count=(n,u)=>n===1?u.one:n===2?u.two:Number.isInteger(n)&&n>2&&n<11?n+' '+u.few:f1(n)+' '+u.one;
+const CHECK='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3.200 3.200L13 4.500"/></svg>';
+const BIN='<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 4l10 10M14 4L4 14"/></svg>';
+const WATER=3000;
+
+/* ---------- التخزين: كل شيء على هذا الجوال ---------- */
+const LS='saarati.v1';
+let S=clean(null);
+try{const raw=localStorage.getItem(LS);if(raw){try{S=clean(JSON.parse(raw))}catch{localStorage.setItem(LS+'-unreadable',raw)}}}catch{}
+function keep(){try{localStorage.setItem(LS,JSON.stringify(S));return true}catch{toast('ما انحفظ. ذاكرة الجوال ممتلئة أو محجوبة.');return false}}
+function save(p,v){if(p==='profile')S.profile={...START,...v,at:1};else{const b=p[0]==='d'?S.days:S.body,k=p.slice(2);if(v)b[k]=v;else delete b[k]}keep()}
+
+/* ---------- اليوم ---------- */
+// اليوم يبدأ 3 الفجر، عشان العشاء المتأخر ينحسب على يومه
+const today=()=>{const d=new Date(Date.now()-108e5);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fmt=(k,o)=>new Intl.DateTimeFormat('ar-u-ca-gregory-nu-latn',{timeZone:'UTC',...o}).format(new Date(k+'T12:00:00Z'));
+let tab='today',day=today(),last=today(),sel=null;
+const plan=()=>makePlan(S.profile);
+const goalK=L=>{const t=energy(S.profile).target,s=sumOf(L)[0];return Math.abs(t-s)<=45?t:rnd(s,10)};
+const rec=k=>JSON.parse(JSON.stringify(S.days[k]||{date:k,items:{},extra:[],water:0}));
+function rows(k){
+  const r=rec(k),L=plan().map(x=>{const q=r.items[x.id]||{};return{...x,n:FOODS[x.f].n,g:q.g??x.g,pg:x.g,on:!!q.on}}).filter(x=>x.g>0||x.on);
+  return[...L,...r.extra.map(x=>({...x,v:x.v,on:true,ex:1}))];
+}
+const eaten=k=>sumOf(rows(k).filter(x=>x.on));
+function commit(r){S.days[r.date]=r;r.sum=eaten(r.date).map(x=>Math.round(x*10)/10);r.target=goalK(plan());save('d-'+r.date,r);render()}
+
+const PL=MEALS.map(m=>m.id);
+function buildBar(){
+  const L=plan(),kc=PL.map(m=>sumOf(L.filter(x=>x.m===m))[0]),tot=kc.reduce((a,b)=>a+b,0);let s='';
+  s+='<rect x="0" y="59" width="122" height="10" fill="#e9e4e4"/><rect x="238" y="59" width="122" height="10" fill="#e9e4e4"/><rect x="0" y="65.500" width="360" height="3.500" fill="#8f8486"/><rect x="122" y="61" width="116" height="6" fill="#d5cdce"/>';
+  s+='<path d="M140 61v6M146 61v6M152 61v6M158 61v6M164 61v6M196 61v6M202 61v6M208 61v6M214 61v6M220 61v6" stroke="#8f8486" stroke-width="1.500"/>';
+  for(const x of[118,234])s+=`<rect x="${x}" y="50" width="8" height="28" rx="2" fill="#e9e4e4"/><rect x="${x}" y="68" width="8" height="10" rx="2" fill="#8f8486"/>`;
+  let at=0;
+  PL.forEach((m,i)=>{const w=8+kc[i]/tot*56;for(const side of[0,1]){const x=side?243+at:117-at-w,id='cp'+i+side;
+    s+=`<clipPath id="${id}"><rect x="${x}" y="4" width="${w}" height="120" rx="3.500"/></clipPath><g clip-path="url(#${id})"><rect x="${x}" y="4" width="${w}" height="120" fill="var(--red)"/><rect x="${x}" y="4" width="${w}" height="120" fill="#fff" opacity=".16"/><g class="fill" data-m="${m}" style="transform:scaleY(0)"><rect x="${x}" y="4" width="${w}" height="120" fill="var(--p-${m})"/><rect x="${x}" y="4" width="${Math.min(3,w/4)}" height="120" fill="#fff" opacity=".28"/><rect x="${x+w-Math.min(3,w/4)}" y="4" width="${Math.min(3,w/4)}" height="120" fill="#000" opacity=".2"/></g></g><rect x="${x+.75}" y="4.750" width="${w-1.5}" height="118.500" rx="3" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.500"/>`}
+    at+=w+2.5});
+  for(const x of[117-at-7,243+at])s+=`<rect x="${x}" y="54" width="7" height="20" rx="2" fill="#e9e4e4"/>`;
+  return s;
+}
+let barKey='';
+const unit=x=>FOODS[x.f]?.ml?'مل':'جم';
+function sub(x){const u=FOODS[x.f]?.u,k=x.v[0]*x.g/100,p=x.v[1]*x.g/100;return(u?count(Math.round(x.g/u.g*10)/10,u)+' · ':'')+f0(k)+' سعرة'+(p>=1?' · '+f0(p)+' بروتين':'')}
+function drawToday(){
+  const R=rows(day),L=plan(),T=goalK(L),e=sumOf(R.filter(x=>x.on)),pt=sumOf(L),left=T-e[0],now=today();
+  $('dname').textContent=day===now?'اليوم، '+fmt(day,{weekday:'long'}):dayNo(now)-dayNo(day)===1?'أمس، '+fmt(day,{weekday:'long'}):fmt(day,{weekday:'long',day:'numeric',month:'long'});
+  $('next').disabled=day>=now;$('prev').disabled=dayNo(now)-dayNo(day)>=119;
+  const done=Math.abs(left)<=25;
+  $('left').textContent=f0(done?e[0]:Math.abs(left));
+  $('leftl').textContent=done?'سعرة، كمّلت يومك':left>0?'سعرة باقية من '+f0(T):'سعرة فوق هدفك '+f0(T);
+  $('mac').innerHTML=[['بروتين',1],['كارب',2],['دهون',3]].map(([n,i])=>`<div><b>${n}</b><span><i>${f0(e[i])}</i> من ${f0(pt[i])} جم</span><div class="track"><i style="width:${clamp(e[i]/pt[i]*100,0,100)}%"></i></div></div>`).join('');
+  const bk=JSON.stringify(L.map(x=>x.g));if(bk!==barKey){barKey=bk;$('bar').innerHTML=buildBar()}
+  requestAnimationFrame(()=>{for(const m of PL){const a=R.filter(x=>x.m===m&&!x.ex),t=sumOf(a)[0],d=sumOf(a.filter(x=>x.on))[0];
+    for(const g of $('bar').querySelectorAll(`[data-m=${m}]`))g.style.transform=`scaleY(${t?a.every(x=>x.on)?1:d/t:0})`}});
+  const w=S.days[day]?.water||0;$('wt').textContent=f1(w/1000)+' من '+WATER/1000+' لتر'+(w>=WATER?'، تمام':'');
+  $('segs').innerHTML=Array.from({length:12},(_,i)=>`<i class="${w>=(i+1)*250?'on':''}"></i>`).join('');$('wm').disabled=!w;
+  $('meals').innerHTML=MEALS.map(m=>{const a=R.filter(x=>x.m===m.id),k=sumOf(a),all=a.length&&a.every(x=>x.on);
+    return`<section class="blk" style="--pc:var(--p-${m.id});--pi:${m.pi}${m.pb?`;--pb:${m.pb}`:''}"><div class="in"><div class="mh"><span class="plate"></span><div><h2>${m.n}</h2><p>${m.w}</p></div><p><b class="num" style="font-size:21px;color:var(--ink)">${f0(k[0])}</b> سعرة</p></div>${m.tip?`<p class="tip">${m.tip}</p>`:''}
+    ${a.map(x=>{const id=esc(x.id),n=esc(x.n);return`<div class="it ${x.on?'on':''}"><button class="ck" id="c-${id}" data-c="${id}" role="checkbox" aria-checked="${x.on}" aria-label="أكلت ${n}"><i>${CHECK}</i></button><div><b>${n}</b><small>${sub(x)}</small></div><button class="qty" id="q-${id}" data-q="${id}" aria-label="عدّل كمية ${n}"><span class="num">${f0(x.g)}</span> ${unit(x)}</button></div>`}).join('')}
+    <div class="mf"><button class="btn" id="all-${m.id}" data-all="${m.id}">${all?'ألغِ التعليم':'أكلتها كلها'}</button><button class="btn" id="add-${m.id}" data-add="${m.id}">أضف أكل ثاني</button></div></div></section>`}).join('');
+}
+$('prev').onclick=()=>{day=keyOf(dayNo(day)-1);render()};
+$('next').onclick=()=>{if(day<today())day=keyOf(dayNo(day)+1);render()};
+const water=d=>{const r=rec(day);r.water=clamp((r.water||0)+d,0,8000);commit(r)};
+$('w1').onclick=()=>water(250);$('w2').onclick=()=>water(500);$('wm').onclick=()=>water(-250);
+$('meals').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;const{c,q,all,add}=b.dataset;
+  if(c){const x=rows(day).find(x=>x.id===c);if(x.ex)return removeExtra(c);const r=rec(day);r.items[c]={on:!x.on,g:x.g};if(x.on&&x.g===x.pg)delete r.items[c];commit(r)}
+  if(all){const a=rows(day).filter(x=>x.m===all&&!x.ex),on=!rows(day).filter(x=>x.m===all).every(x=>x.on),r=rec(day);for(const x of a){r.items[x.id]={on,g:x.g};if(!on&&x.g===x.pg)delete r.items[x.id]}commit(r)}
+  if(q)openQty(q);if(add)openAdd(add);
+};
+function removeExtra(id){const r=rec(day),d=day,x=r.extra.find(x=>x.id===id);r.extra=r.extra.filter(x=>x.id!==id);commit(r);toast('حذفت '+x.n,()=>{const r=rec(d);r.extra.push(x);commit(r)})}
+
+/* ---------- نافذة الكمية ---------- */
+let Q=null;
+function openQty(id,fresh){
+  const x=fresh||rows(day).find(x=>x.id===id);Q={x,fresh,day};
+  $('qn').textContent=x.n;$('qi').value=f1(x.g).replace(/,/g,'');$('qc').checked=false;
+  $('qa').hidden=$('qr').hidden=!!(x.ex||fresh);$('qd').hidden=!(x.ex&&!fresh);$('qs').textContent=fresh?'أضف':'احفظ';
+  $('qm').setAttribute('aria-label','أنقص');qInfo();$('dq').showModal();
+}
+const qStep=()=>FOODS[Q.x.f]?.step||(Q.x.u1?Q.x.g:10);
+function qInfo(){const g=num($('qi').value);$('qk').textContent=g>=0?unit(Q.x)+' · '+sub({...Q.x,g}):'اكتب رقم بال'+unit(Q.x);$('qs').disabled=!(g>=0&&g<=3000)}
+$('qi').oninput=qInfo;
+const bump=d=>{const g=num($('qi').value)||0;$('qi').value=clamp(g+d*qStep(),0,3000);qInfo()};
+$('qm').onclick=()=>bump(-1);$('qp').onclick=()=>bump(1);
+$('qr').onclick=()=>{const r=rec(Q.day),o=r.items[Q.x.id];if(o?.on)r.items[Q.x.id]={on:true,g:Q.x.pg};else delete r.items[Q.x.id];commit(r);$('dq').close()};
+$('qd').onclick=()=>{$('dq').close();removeExtra(Q.x.id)};
+$('qf').onsubmit=e=>{
+  e.preventDefault();const g=num($('qi').value);if(!(g>=0&&g<=3000))return;const r=rec(Q.day),x=Q.x;
+  if(Q.fresh){if(g>0)r.extra.push({id:x.id,m:x.m,f:x.f,n:x.n,v:x.v,g})}
+  else if(x.ex){r.extra=r.extra.map(y=>y.id===x.id?{...y,g}:y).filter(y=>y.g>0)}
+  else{
+    if($('qc').checked){save('profile',{...S.profile,over:{...S.profile.over,[x.id]:g}});if(x.on)r.items[x.id]={on:g>0,g};else delete r.items[x.id]}
+    else r.items[x.id]={on:x.on&&g>0,g};
+  }
+  commit(r);$('dq').close();
+};
+
+/* ---------- إضافة أكل ---------- */
+let addTo='am';
+const newId=()=>'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+function openAdd(m){addTo=m;$('an').textContent='أضف إلى '+MEALS.find(x=>x.id===m).n;$('as').value='';$('ad').open=false;$('af').reset();$('ae').textContent='';list();$('da').showModal()}
+function recent(){const o={};for(const k of Object.keys(S.days).sort().reverse().slice(0,30))for(const x of S.days[k].extra||[])if(!o[x.n])o[x.n]=x;return Object.values(o).slice(0,5)}
+let found=[];
+function list(){
+  const q=norm($('as').value.trim()),r=recent(),names=new Set(r.map(x=>x.n));
+  found=[...r.map(x=>({f:x.f,n:x.n,v:x.v,g:x.g})),...Object.entries(FOODS).filter(([,x])=>!names.has(x.n)).map(([f,x])=>({f,n:x.n,v:x.v,g:x.s}))].filter(x=>norm(x.n).includes(q));
+  $('al').innerHTML=found.map((x,i)=>`<button class="fd" data-i="${i}"><b style="font-weight:600">${esc(x.n)}</b><small>${f0(x.g)} ${unit(x)} · ${f0(x.v[0]*x.g/100)} سعرة</small></button>`).join('')||'<p class="cap">ما لقيته. أضفه بنفسك من تحت.</p>';
+}
+$('as').oninput=list;
+$('al').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;$('da').close();openQty(null,{...found[b.dataset.i],id:newId(),m:addTo})};
+$('af').onsubmit=e=>{
+  e.preventDefault();const n=$('a-n').value.trim(),k=num($('a-k').value),o=['a-p','a-c','a-f'].map(i=>$(i).value.trim()===''?0:num($(i).value));
+  if(!n||!(k>=0&&k<=5000)||o.some(x=>!(x>=0&&x<=1000))){$('ae').textContent=!n?'اكتب اسم الأكل.':'السعرات والجرامات لازم تكون أرقام.';return}
+  const r=rec(day);r.extra.push({id:newId(),m:addTo,f:'own',n,v:[k,...o],g:100});commit(r);$('da').close();
+};
+for(const d of[$('dq'),$('da'),$('dc')])d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-x]'))d.close()});
+
+/* ---------- خطتي ---------- */
+function drawPlan(){
+  const p=S.profile,E=energy(p),L=plan(),T=goalK(L),s=sumOf(L),mx=Math.max(T,E.keep);
+  $('pt').textContent='احتياجك '+f0(T)+' سعرة في اليوم';
+  $('pl').textContent=p.goal==='recomp'?'هدفك تبني عضل ووزنك ثابت.'+(T<E.keep-50?` المعادلة تقدّر ثبات وزنك عند ${f0(E.keep)} سعرة، ونبدأ تحتها عشان ما تطلع لك دهون، وبعدها نعدّل حسب ميزانك.`:''):p.goal==='lean'?'زيادة بسيطة فوق ثبات وزنك، عشان يزيد العضل وتقل الدهون قدر الإمكان.':'نقص معتدل عن ثبات وزنك، عشان تنزل الدهون ويبقى العضل.';
+  $('cmp').innerHTML=[['تقدير ثبات وزنك',E.keep],['هدفك',T,1]].map(([n,v,a])=>`<div class="${a?'aim':''}"><span>${n}</span><span class="num" style="font-size:20px">${f0(v)}</span><div class="track"><i style="width:${v/mx*100}%"></i></div></div>`).join('');
+  $('m3').innerHTML=[['بروتين',1],['كارب',2],['دهون',3]].map(([n,i])=>`<div><b>${n}</b><span style="color:var(--ink);white-space:nowrap"><i class="num" style="font-style:normal;display:inline">${f0(s[i])}</i> جم</span><span>${f1(s[i]/p.kg)} جم لكل كيلو</span></div>`).join('');
+  $('tb').innerHTML=MEALS.map(m=>`<tr class="gr" style="--pc:var(--p-${m.id})"><td colspan="2"><span></span>${m.n}</td></tr>`+L.filter(x=>x.m===m.id&&x.g>0).map(x=>{const u=FOODS[x.f].u;
+    return`<tr><td>${FOODS[x.f].n}${x.why?`<small>${x.why}</small>`:''}</td><td class="new">${f0(x.g)} ${unit(x)}${u?`<small>${count(Math.round(x.g/u.g*10)/10,u)}</small>`:''}</td></tr>`}).join('')).join('')+`<tr class="gr" style="--pc:var(--water)"><td colspan="2"><span></span>طول اليوم</td></tr><tr><td>ماء</td><td class="new">3 لتر</td></tr>`;
+  $('bk').textContent='بياناتك على هذا الجوال فقط. احفظ نسخة في الملفات أو iCloud كل شهر. آخر نسخة: '+(S.backup?fmt(S.backup,{day:'numeric',month:'long'}):'ما فيه')+'.';
+  offline();
+  $('rst').hidden=!Object.keys(p.over||{}).length;
+  for(const[i,v]of[['f-kg',p.kg],['f-cm',p.cm],['f-age',p.age],['f-days',p.days],['f-sex',p.sex],['f-goal',p.goal]])if(!touched.has(i)&&document.activeElement!==$(i))$(i).value=v;
+}
+const touched=new Set();document.addEventListener('input',e=>e.target.id&&touched.add(e.target.id));
+$('rst').onclick=()=>{const old=S.profile.over;save('profile',{...S.profile,over:{}});render();toast('رجعت كميات الخطة',()=>{save('profile',{...S.profile,over:old});render()})};
+function readForm(x){
+  const kg=num($(x+'kg').value),cm=num($(x+'cm').value),age=num($(x+'age').value);
+  const bad=!(kg>=35&&kg<=250)?'اكتب وزنك بالكيلو، مثل 75.5':!(cm>=130&&cm<=230)?'اكتب طولك بالسنتيمتر، مثل 170':!(age>=18&&age<=90)?'هذي الحسبة لعمر 18 سنة وفوق.':'';
+  return{bad,v:{kg,cm,age,days:+$(x+'days').value,sex:$(x+'sex').value,goal:$(x+'goal').value}};
+}
+$('pf').onsubmit=e=>{
+  e.preventDefault();const{bad,v}=readForm('f-');$('fe').textContent=bad;if(bad)return;
+  const p=S.profile,n={...p,...v};
+  if(v.goal!==p.goal){n.adj=v.goal===START.goal?START.adj:0;n.adjAt=today()}
+  save('profile',n);for(const i of['f-kg','f-cm','f-age','f-days','f-sex','f-goal'])touched.delete(i);document.activeElement?.blur();render();scrollTo(0,0);toast('هدفك الجديد '+f0(goalK(plan()))+' سعرة');
+};
+$('sf').onsubmit=e=>{
+  e.preventDefault();const{bad,v}=readForm('s-');$('s-e').textContent=bad;if(bad)return;
+  save('profile',{...START,...v,adj:v.goal===START.goal?START.adj:0});document.activeElement?.blur();location.hash='plan';route();scrollTo(0,0);
+};
+
+/* ---------- النسخة الاحتياطية ---------- */
+$('b-exp').onclick=async()=>{
+  const k=today(),file=new File([JSON.stringify({...S,backup:k})],'saarati-'+k+'.json',{type:'application/json'});
+  const ok=()=>{S.backup=k;keep();render()};
+  try{if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file]});return ok()}}catch(e){if(e.name==='AbortError')return}
+  const l=document.createElement('a');l.href=URL.createObjectURL(file);l.download=file.name;l.click();setTimeout(()=>URL.revokeObjectURL(l.href),5000);ok();
+};
+let incoming=null;
+$('b-imp').onclick=$('s-imp').onclick=()=>$('file').click();
+$('file').onchange=async()=>{
+  const f=$('file').files[0];$('file').value='';if(!f)return;let n=null;try{n=clean(JSON.parse(await f.text()))}catch{}
+  if(!n?.profile.at)return toast('هذا الملف مو نسخة من سعراتي.');
+  incoming=n;if(!S.profile.at)return restore();
+  $('ct').textContent=`فيها ${f0(Object.keys(n.days).length)} يوم أكل و${f0(Object.keys(n.body).length)} قياس. وتحل محل الموجود على الجوال.`;$('dc').showModal();
+};
+function restore(){const old=S,had=S.profile.at;S=incoming;$('dc').close();barKey='';touched.clear();if(!keep()){S=old;return}route();toast('انرجعت النسخة',had?()=>{S=old;barKey='';keep();render()}:null)}
+$('cy').onclick=restore;
+async function offline(){const ok=!!navigator.serviceWorker?.controller&&(await caches.keys().catch(()=>[])).some(k=>k.startsWith('saarati-'));$('off').textContent=ok?'جاهز للعمل بدون إنترنت.':'لسه ما انحفظ للعمل بدون إنترنت. خلّ التطبيق مفتوح لحظة مع اتصال.'}
+
+/* ---------- متابعتي ---------- */
+const bodyList=()=>Object.values(S.body).sort((a,b)=>a.date<b.date?-1:1);
+let step=0;
+function drawProg(){
+  const B=bodyList(),p=S.profile,w=B.filter(b=>b.kg),lastW=w.at(-1),n=today();
+  const logged=Object.values(S.days).filter(d=>d.sum?.[0]>0).map(d=>d.date).sort(),from=[p.adjAt,logged[0]].filter(Boolean).sort().at(-1);
+  $('gt').textContent='وزنك '+f1(lastW?lastW.kg:p.kg)+' كجم';
+  const a=advise(B,p,n,from);step=a.d||0;$('gb').hidden=!step;
+  if(a.wait)$('ga').textContent='سجّل وزنك مرتين أو ثلاث كل أسبوع. بعد أسبوعين تقريباً يعطيك التطبيق حكم: تزيد السعرات، تنقصها، أو تكمّل. أول أيام الوزن يطلع بسرعة من الماء، فما تنحسب.';
+  else{const r=Math.abs(a.rate)<.05?'وزنك ثابت':`وزنك ${a.rate>0?'يزيد':'ينزل'} ${f1(Math.abs(a.rate))} كجم في الأسبوع`,z=a.waist>=1?`، وخصرك زاد ${f1(a.waist)} سم`:a.waist<=-1?`، وخصرك نزل ${f1(-a.waist)} سم`:'';
+    $('ga').textContent=r+z+'. '+(!step?'أنت ماشي صح، كمّل على نفس الكميات.':p.goal==='recomp'?(step>0?'ينزل أكثر من المطلوب، زِد 150 سعرة من الرز.':'هدفك وزن ثابت، أنقص 150 سعرة من الرز.'):p.goal==='cut'?(step<0?'النزول أبطأ من هدفك، أنقص 150 سعرة من الرز.':'النزول أسرع من اللازم وممكن تخسر عضل، زِد 150 سعرة من الرز.'):step>0?'هذا أقل من هدفك، زِد 150 سعرة من الرز.':a.waist>=1?'جزء من الزيادة دهون، أنقص 150 سعرة من الرز.':'هذا أسرع من هدفك، أنقص 150 سعرة من الرز.');
+    $('gb').textContent=step<0?'أنقص 150 سعرة من خطتي':'زِد 150 سعرة على خطتي'}
+  chart('c1','k1',B.filter(b=>b.kg).map(b=>({k:b.date,y:b.kg})),'كجم','أول قياس تسجله يظهر هنا.');
+  chart('c2','k2',B.filter(b=>b.waist).map(b=>({k:b.date,y:b.waist})),'سم','قِس عند السرّة وسجله فوق.');
+  const D=Array.from({length:14},(_,i)=>{const k=keyOf(dayNo(n)-13+i),d=S.days[k];return{k,y:d?.sum?.[0]||0,p:d?.sum?.[1]||0}}),T=goalK(plan()),mx=Math.max(T,...D.map(d=>d.y))*1.05;
+  if(!sel||!D.some(d=>d.k===sel))sel=n;const c=D.find(d=>d.k===sel);
+  $('k3').innerHTML=`${fmt(c.k,{weekday:'long',day:'numeric',month:'long'})}: ${c.y?`${f0(c.y)} سعرة، ${f0(c.p)} جم بروتين.`:'ما سجلت أكل.'} <button data-go="${c.k}">افتح اليوم</button>`;
+  $('bars').innerHTML=D.map(d=>`<button id="bar-${d.k}" data-k="${d.k}" class="${d.y?'':'no'} ${d.k===sel?'sel':''}" aria-label="${fmt(d.k,{day:'numeric',month:'long'})}: ${f0(d.y)} سعرة"><span><i style="height:${d.y/mx*100}%"></i></span>${+d.k.slice(8)}</button>`).join('')+`<hr style="bottom:calc(25px + (100% - 25px)*${T/mx})">`;
+  $('logs').innerHTML=[...B].reverse().slice(0,60).map(b=>`<div class="log"><span>${fmt(b.date,{weekday:'short',day:'numeric',month:'long'})}</span><b>${b.kg?f1(b.kg)+' كجم':''}</b><span>${b.waist?f1(b.waist)+' سم':''}</span><button id="del-${b.date}" data-del="${b.date}" aria-label="احذف قياس ${fmt(b.date,{day:'numeric',month:'long'})}">${BIN}</button></div>`).join('')||'<p class="cap">ما فيه قياسات للحين. ابدأ بوزن بكرة الصباح.</p>';
+}
+const charts={};
+function chart(id,cap,P,u,none){charts[id]={cap,P,u,none,i:P.length-1};line(id)}
+function line(id){
+  const c=charts[id],s=$(id);if(!c)return;const W=s.clientWidth,H=170;if(!W)return;s.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  const{P,u}=c;$(c.cap).textContent=P.length?fmt(P[c.i].k,{weekday:'long',day:'numeric',month:'long'})+': '+f1(P[c.i].y)+' '+u:c.none;
+  const g=y=>`<line x1="0" x2="${W}" y1="${y}" y2="${y}" stroke="var(--line)"/>`;
+  if(!P.length){s.innerHTML=g(40)+g(90)+g(140);return}
+  const x0=dayNo(P[0].k),x1=dayNo(P.at(-1).k),ys=P.map(p=>p.y),pad=Math.max(.5,(Math.max(...ys)-Math.min(...ys))*.15),a=Math.min(...ys)-pad,b=Math.max(...ys)+pad;
+  // الأقدم يمين والأحدث يسار، مثل اتجاه القراءة
+  const X=p=>x1===x0?W/2:W-14-(dayNo(p.k)-x0)/(x1-x0)*(W-28),Y=p=>138-(p.y-a)/(b-a)*104;
+  c.xy=P.map(p=>[X(p),Y(p)]);const q=c.xy[c.i],tx=clamp(q[0],34,W-34);
+  s.innerHTML=g(138)+`<path d="M${c.xy.map(p=>p.map(v=>v.toFixed(1)).join(' ')).join('L')}" fill="none" stroke="var(--water)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><line x1="${q[0]}" x2="${q[0]}" y1="${q[1]}" y2="138" stroke="var(--mut)" stroke-dasharray="3 3"/><circle cx="${q[0]}" cy="${q[1]}" r="5.500" fill="var(--water)" stroke="var(--card)" stroke-width="2"/><text class="v" x="${tx}" y="${q[1]-12}" text-anchor="middle">${f1(P[c.i].y)}</text>`
+    +(P.length>1?`<text x="${W-4}" y="160" text-anchor="start">${fmt(P[0].k,{day:'numeric',month:'short'})}</text><text x="4" y="160" text-anchor="end">${fmt(P.at(-1).k,{day:'numeric',month:'short'})}</text>`:'');
+}
+for(const id of['c1','c2']){const mv=e=>{const c=charts[id];if(!c?.xy||!c.P.length)return;const x=e.clientX-$(id).getBoundingClientRect().left;let b=0;c.xy.forEach((p,i)=>{if(Math.abs(p[0]-x)<Math.abs(c.xy[b][0]-x))b=i});if(b!==c.i){c.i=b;line(id)}};$(id).addEventListener('pointermove',mv);$(id).addEventListener('pointerdown',mv)}
+const ro=new ResizeObserver(()=>{line('c1');line('c2')});ro.observe($('c1'));
+$('bars').onclick=e=>{const b=e.target.closest('[data-k]');if(b){sel=b.dataset.k;render()}};
+$('k3').onclick=e=>{const b=e.target.closest('[data-go]');if(b){day=b.dataset.go;go('today')}};
+$('gb').onclick=()=>{const p=S.profile,o={adj:p.adj,adjAt:p.adjAt};save('profile',{...p,adj:(p.adj||0)+step,adjAt:today()});render();toast('هدفك صار '+f0(goalK(plan()))+' سعرة',()=>{save('profile',{...S.profile,...o});render()})};
+$('bf').onsubmit=e=>{
+  e.preventDefault();const a=$('b-kg').value.trim(),b=$('b-w').value.trim(),kg=a?num(a):null,waist=b?num(b):null;
+  const bad=!a&&!b?'اكتب الوزن أو الخصر.':a&&!(kg>=35&&kg<=250)?'اكتب وزنك بالكيلو، مثل 75.5':b&&!(waist>=45&&waist<=200)?'اكتب محيط خصرك بالسنتيمتر، مثل 86':'';
+  $('be').textContent=bad;if(bad)return;const k=today(),old=S.body[k];
+  save('b-'+k,{...(old||{}),date:k,...(kg?{kg}:{}),...(waist?{waist}:{})});
+  $('bf').reset();document.activeElement?.blur();render();toast('انحفظ قياس اليوم');
+};
+$('logs').onclick=e=>{const b=e.target.closest('[data-del]');if(!b)return;const k=b.dataset.del,o=S.body[k];save('b-'+k,null);render();toast('حذفت القياس',()=>{save('b-'+k,{...o});render()})};
+
+/* ---------- عام ---------- */
+let tt;
+function toast(t,undo){const x=$('toast');x.firstElementChild.textContent=t;const b=x.lastElementChild;b.hidden=!undo;b.textContent='تراجع';b.onclick=()=>{x.hidden=true;undo()};x.hidden=false;clearTimeout(tt);tt=setTimeout(()=>x.hidden=true,undo?6000:3000)}
+function render(){
+  const f=document.activeElement?.id;
+  const setup=!S.profile.at;$('v-setup').hidden=!setup;document.querySelector('nav').hidden=setup;
+  for(const t of['today','plan','progress'])$('v-'+t).hidden=setup||t!==tab;
+  if(setup){$('hint').hidden=!!navigator.standalone||matchMedia('(display-mode:standalone)').matches;return}
+  for(const a of document.querySelectorAll('nav a'))a.dataset.t===tab?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
+  ({today:drawToday,plan:drawPlan,progress:drawProg})[tab]();
+  if(f&&document.activeElement?.id!==f)$(f)?.focus({preventScroll:true});
+}
+function go(t){if(location.hash.slice(1)!==t)location.hash=t;else route()}
+function route(){const t=location.hash.slice(1),n=['today','plan','progress'].includes(t)?t:'today',m=n!==tab;tab=n;render();if(m)scrollTo(0,0)}
+addEventListener('hashchange',route);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return;const n=today();if(n!==last){if(day===last)day=n;last=n;render()}});
+addEventListener('storage',e=>{if(e.key===LS){try{S=clean(JSON.parse(e.newValue));barKey='';render()}catch{}}});
+route();
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>setTimeout(()=>{if(S.profile.at)offline()},800)).catch(()=>{});
+navigator.storage?.persist?.().catch(()=>{});
+}

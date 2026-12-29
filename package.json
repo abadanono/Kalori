@@ -1,0 +1,9 @@
+{
+  "name": "kalori",
+  "private": true,
+  "scripts": {
+    "start": "node tests/serve.js",
+    "test": "node --test tests/core.test.js",
+    "e2e": "node tests/e2e.js"
+  }
+}

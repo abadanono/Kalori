@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>سعراتي</title>
+<meta name="description" content="حساب السعرات والبروتين حسب وجبات يوم الجيم. يعمل بدون إنترنت.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#c8202f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="سعراتي">
+<meta name="format-detection" content="telephone=no,date=no,address=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="fonts.css">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f3efee,#130d0e);--card:light-dark(#fff,#1f1718);--ink:light-dark(#1b1718,#f6efef);--mut:light-dark(#665b5d,#b9abad);
+--line:light-dark(#e7e0df,#372b2d);--red:light-dark(#c8202f,#8c1723);--link:light-dark(#b01826,#ff9a9f);--water:light-dark(#1c56c9,#5b8ff0);--soft:light-dark(#f6f2f1,#2a2021);
+--bar:light-dark(#c8202f,#e25560);--p-am:light-dark(#1c56c9,#3f78e6);--p-pre:#f6b800;--p-post:light-dark(#f4f4f1,#e8e6e2);--p-lun:light-dark(#1e8e4e,#2ba862);--p-din:light-dark(#1b1718,#51474a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px));-webkit-tap-highlight-color:transparent}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--red);z-index:6}
+h1,h2,h3,p{margin:0}
+h1,h2,h3,.num{font-family:Changa,"IBM Plex Sans Arabic",sans-serif;line-height:1.15}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--water);outline-offset:2px}
+[hidden]{display:none!important}
+.in{max-width:1080px;margin-inline:auto;padding-inline:max(18px,env(safe-area-inset-left,0px),env(safe-area-inset-right,0px))}
+.hero{background:var(--red);color:#fff;padding-block:calc(14px + env(safe-area-inset-top,0px)) 22px;overflow:hidden}
+.hero :focus-visible{outline-color:#fff}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
+.top h1{font-size:24px}
+.day{display:flex;align-items:center;font-weight:600}
+.day button{width:44px;height:44px;display:grid;place-items:center}
+.day button:disabled{opacity:.35}
+.day svg{width:20px;height:20px}
+.hg{display:grid;gap:6px;align-items:center}
+.big{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px;padding-top:6px}
+.big .num{font-size:clamp(60px,19vw,84px);font-weight:700;line-height:1}
+.big span:last-child{font-weight:500;font-size:17px}
+#bar{display:block;width:calc(100% + 36px);margin-inline:-18px}
+#bar .fill{transform-box:fill-box;transform-origin:50% 100%;transition:transform .45s cubic-bezier(.2,.8,.3,1)}
+.mac{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:12px}
+.mac b{display:block;font-size:14px;font-weight:600}
+.mac span{font-size:14px;white-space:nowrap}.mac span i{font:700 20px Changa,sans-serif}
+.track{height:7px;border-radius:4px;background:rgb(255 255 255/.28);margin-top:4px;overflow:hidden}
+.track i{display:block;height:100%;border-radius:4px;background:#fff;transition:width .4s}
+.blk{background:var(--card);padding-block:16px;margin-bottom:10px}
+.water{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 14px;align-items:center}
+.water h2{font-size:20px}.water p{font-size:15px;color:var(--mut)}
+.segs{display:flex;gap:3px;grid-column:1/-1}
+.segs i{flex:1;height:16px;border-radius:3px;background:var(--soft);box-shadow:inset 0 0 0 1px var(--line);transition:background .25s}
+.segs i.on{background:var(--water);box-shadow:none}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btn{min-height:44px;padding:6px 16px;border-radius:10px;background:var(--soft);box-shadow:inset 0 0 0 1px var(--line);font-weight:600;font-size:15px}
+.btn.main{background:var(--red);color:#fff;box-shadow:none}
+.btn:disabled{opacity:.45}
+.btn.sq{width:44px;padding:0}
+#meals{display:grid;gap:10px;max-width:1080px;margin-inline:auto}
+.mh{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;margin-bottom:6px}
+.plate{width:15px;height:46px;border-radius:4px;background:var(--pc);box-shadow:inset 0 0 0 1px rgb(0 0 0/.18),inset 4px 0 0 rgb(255 255 255/.22)}
+.mh h2{font-size:23px}.mh p{color:var(--mut);font-size:14px;line-height:1.35}
+.it{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:8px;border-top:1px solid var(--line);min-height:60px;padding-block:6px}
+.ck{width:44px;height:44px;display:grid;place-items:center;margin-inline-start:-8px}
+.ck i{width:28px;height:28px;border-radius:50%;border:2px solid var(--mut);display:grid;place-items:center}
+.ck svg{width:16px;height:16px;opacity:0}
+.on .ck i{background:var(--pc);border-color:var(--pb,var(--pc))}
+.on .ck svg{opacity:1;color:var(--pi)}
+.it b{display:block;font-weight:600;line-height:1.35}
+.it small{font-size:14px;color:var(--mut)}
+.qty{min-height:44px;min-width:92px;padding:4px 12px;border-radius:10px;background:var(--soft);box-shadow:inset 0 0 0 1px var(--line);font-weight:600;white-space:nowrap}
+.qty .num{font-size:21px;font-weight:700}
+.mf{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid var(--line);padding-top:10px;flex-wrap:wrap}
+.tip{font-size:15px;color:var(--mut);padding-bottom:10px;max-width:60ch}
+nav{position:fixed;inset-inline:0;bottom:0;z-index:5;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav div{display:grid;grid-template-columns:repeat(3,1fr);max-width:560px;margin:auto}
+nav a{display:grid;justify-items:center;gap:2px;padding:9px 0 8px;min-height:60px;color:var(--mut);text-decoration:none;font-size:14px;font-weight:600}
+nav svg{width:24px;height:24px}
+nav a[aria-current]{color:var(--link)}
+.ttl{font-size:clamp(32px,9vw,46px);line-height:1.1;padding-top:8px;max-width:18ch}
+.lead{font-size:17px;padding-top:8px;max-width:58ch}
+.cmp{display:grid;gap:12px;margin-top:18px}
+.cmp div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;font-weight:600}
+.cmp .track{grid-column:1/-1;height:20px;border-radius:5px}
+.cmp .track i{border-radius:5px;background:rgb(255 255 255/.62)}
+.cmp .aim .track i{background:#fff}
+.sec h2{font-size:25px;margin-bottom:6px}
+.sec p,.sec li{max-width:66ch}
+.sec ul{margin:8px 0 0;padding-inline-start:20px;display:grid;gap:8px}
+.m3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:6px}
+.m3 .num{font-size:34px;font-weight:700;display:block}
+.m3 span{font-size:14px;color:var(--mut);display:block;line-height:1.4}
+table{width:100%;border-collapse:collapse;font-size:16px;margin-top:6px}
+th{font-size:14px;color:var(--mut);font-weight:500;text-align:start;padding:6px 0}
+td{border-top:1px solid var(--line);padding:9px 0;vertical-align:top}
+td+td,th+th{padding-inline-start:10px;white-space:nowrap}
+td small{display:block;color:var(--mut);font-size:14px;line-height:1.4;white-space:normal}
+.gr td{border:0;padding-top:18px;font:700 19px Changa,sans-serif}
+.gr span{display:inline-block;width:10px;height:20px;border-radius:3px;background:var(--pc);box-shadow:inset 0 0 0 1px rgb(0 0 0/.18);vertical-align:-4px;margin-inline-end:8px}
+.new{font-weight:700}.new.same{font-weight:500;color:var(--mut)}
+.frm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:10px}
+.frm label,.fl{display:grid;gap:4px;font-size:15px;font-weight:600}
+.frm .w{grid-column:1/-1}
+input[type=text],input[type=search],select{width:100%;height:48px;border-radius:10px;border:1px solid var(--mut);background:var(--card);padding:0 12px;font-size:17px;font-weight:500}
+.adv{font-size:18px;font-weight:500;max-width:56ch;padding-top:8px}
+.hero .btn{background:#fff;color:#1b1718;box-shadow:none;margin-top:14px}
+.hero .btn.main{background:#fff;color:#8c1723}
+.ch{display:grid;gap:10px}
+.fig{padding-top:4px}.fig h3{font-size:19px}
+.cap{font-size:15px;color:var(--mut);min-height:24px}
+.cap button{color:var(--link);font-weight:600;min-height:32px;text-decoration:underline}
+.line{display:block;width:100%;height:170px;touch-action:pan-y}
+.line text{font:500 13px "IBM Plex Sans Arabic",sans-serif;fill:var(--mut)}
+.line .v{font:700 17px Changa,sans-serif;fill:var(--ink)}
+.bars{position:relative;display:flex;gap:4px;height:150px;margin-top:8px;align-items:stretch}
+.bars button{flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:4px;font-size:13px;color:var(--mut)}
+.bars span{flex:1;display:flex;align-items:flex-end}
+.bars i{display:block;width:100%;max-width:24px;margin-inline:auto;border-radius:4px 4px 0 0;background:var(--bar);min-height:2px}
+.bars .no i{background:var(--line)}
+.bars .sel{color:var(--ink);font-weight:700}
+.bars hr{position:absolute;inset-inline:0;margin:0;border:0;border-top:2px dashed var(--mut);pointer-events:none}
+.log{display:grid;grid-template-columns:minmax(0,1fr) 74px 66px 44px;gap:8px;align-items:center;border-top:1px solid var(--line);min-height:48px}
+.log button{width:44px;height:44px;display:grid;place-items:center;color:var(--mut)}
+.log svg{width:18px;height:18px}
+dialog{border:0;border-radius:18px;background:var(--card);color:var(--ink);padding:0;width:min(460px,calc(100% - 24px));margin:max(9vh,calc(env(safe-area-inset-top,0px) + 12px)) auto auto;max-height:80vh;max-height:80dvh;overflow:auto;box-shadow:0 20px 60px rgb(0 0 0/.35)}
+dialog::backdrop{background:rgb(20 8 9/.6)}
+.sh{padding:14px 18px 18px;display:grid;gap:12px}
+.sh header{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.sh h2{font-size:23px}
+.step{display:grid;grid-template-columns:56px minmax(0,1fr) 56px;gap:10px;align-items:center}
+.step .btn{height:56px;font-size:26px;padding:0}
+.step input{height:64px;text-align:center;font:700 34px Changa,sans-serif}
+.kv{text-align:center;color:var(--mut)}
+.fd{display:flex;justify-content:space-between;gap:12px;width:100%;text-align:start;border-top:1px solid var(--line);padding:10px 0;min-height:52px;align-items:center}
+.fd small{color:var(--mut);font-size:14px;white-space:nowrap}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px;font-size:15px}
+.chk input{width:22px;height:22px;accent-color:var(--water);flex:none}
+details summary{min-height:44px;display:flex;align-items:center;font-weight:600;color:var(--link);cursor:pointer}
+#toast{position:fixed;z-index:9;inset-inline:16px;bottom:calc(84px + env(safe-area-inset-bottom,0px));margin:auto;max-width:420px;background:var(--ink);color:var(--bg);border-radius:12px;padding:6px 16px;min-height:48px;display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:500}
+#toast button{min-height:40px;font-weight:700;text-decoration:underline}
+.ft{font-size:14px;color:var(--mut);padding-block:6px 18px}
+@media(min-width:680px){
+ .hg{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:24px}#bar{width:100%;margin:0}
+ #meals{grid-template-columns:repeat(2,minmax(0,1fr));padding-inline:18px;align-items:start}#meals .blk{border-radius:14px;margin:0}
+ .ch{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}.frm{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .water{grid-template-columns:auto minmax(0,1fr) auto}.segs{grid-column:auto;order:0}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<section id="v-setup" hidden>
+  <header class="hero"><div class="in"><h1 class="ttl">سعراتي</h1><p class="lead">اكتب قياساتك مرة وحدة، ويطلع لك كم تاكل من كل صنف. كل شيء يبقى على جوالك.</p></div></header>
+  <section class="blk sec" id="hint"><div class="in"><h2>أول شيء: أضفه للشاشة الرئيسية</h2><p>اضغط زر المشاركة في سفاري، ثم «إضافة إلى الشاشة الرئيسية»، وافتحه من الأيقونة. التطبيق هناك له بيانات مستقلة عن سفاري، فابدأ التسجيل منها.</p></div></section>
+  <section class="blk sec"><div class="in"><h2>قياساتك</h2><form id="sf"><div class="frm">
+    <label>الوزن (كجم)<input type="text" inputmode="decimal" id="s-kg" autocomplete="off"></label>
+    <label>الطول (سم)<input type="text" inputmode="decimal" id="s-cm" autocomplete="off"></label>
+    <label>العمر<input type="text" inputmode="numeric" id="s-age" autocomplete="off"></label>
+    <label>أيام الجيم في الأسبوع<select id="s-days"><option>2</option><option>3</option><option>4</option><option selected>5</option><option>6</option></select></label>
+    <label>الجنس<select id="s-sex"><option value="m">ذكر</option><option value="f">أنثى</option></select></label>
+    <label class="w">الهدف<select id="s-goal"><option value="recomp">وزن ثابت: عضل أكثر ودهون أقل</option><option value="lean">تضخيم نظيف: زيادة 5% فقط</option><option value="cut">تنشيف: نقص 15%</option></select></label>
+  </div><p id="s-e" role="alert" class="ft" style="padding-block:8px 0"></p><div class="btns" style="margin-top:8px"><button class="btn main" id="s-save">احسب خطتي</button><button type="button" class="btn" id="s-imp">عندي نسخة احتياطية</button></div></form></div></section>
+</section>
+<section id="v-today">
+  <header class="hero"><div class="in">
+    <div class="top"><h1>سعراتي</h1>
+      <div class="day"><button id="prev" aria-label="اليوم السابق"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3l7 7-7 7"/></svg></button><span id="dname"></span><button id="next" aria-label="اليوم التالي"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3l-7 7 7 7"/></svg></button></div></div>
+    <div class="hg"><p class="big" aria-live="polite"><span class="num" id="left"></span><span id="leftl"></span></p>
+    <svg id="bar" viewBox="0 0 360 128" role="img" aria-label="بار حديد، كل وجبة قرص يتعبّى لما تأكلها"></svg></div>
+    <div class="mac" id="mac"></div>
+  </div></header>
+  <section class="blk"><div class="in water">
+    <div><h2>الماء</h2><p id="wt"></p></div>
+    <div class="segs" id="segs"></div>
+    <div class="btns"><button class="btn sq" id="wm" aria-label="أنقص 250 مل">−</button><button class="btn" id="w1">+250 مل</button><button class="btn" id="w2">+500 مل</button></div>
+  </div></section>
+  <div id="meals"></div>
+</section>
+
+<section id="v-plan" hidden>
+  <header class="hero"><div class="in">
+    <h1 class="ttl" id="pt"></h1><p class="lead" id="pl"></p><div class="cmp" id="cmp"></div>
+  </div></header>
+  <section class="blk sec"><div class="in"><h2>حصتك اليومية</h2><div class="m3" id="m3"></div></div></section>
+  <section class="blk sec"><div class="in"><h2>كم تاكل من كل صنف، ومتى</h2>
+    <table><thead><tr><th>الصنف</th><th>الكمية</th></tr></thead><tbody id="tb"></tbody></table>
+    <p class="ft">الرز والدجاج موزونين بعد الطبخ، والشوفان جاف. القيم الغذائية تقريبية من جداول USDA.</p>
+    <button class="btn" id="rst" hidden>رجّع كميات الخطة الأصلية</button>
+  </div></section>
+  <section class="blk sec"><div class="in"><h2>عدّل بياناتك</h2>
+    <form id="pf"><div class="frm">
+      <label>الوزن (كجم)<input type="text" inputmode="decimal" id="f-kg" autocomplete="off"></label>
+      <label>الطول (سم)<input type="text" inputmode="decimal" id="f-cm" autocomplete="off"></label>
+      <label>العمر<input type="text" inputmode="numeric" id="f-age" autocomplete="off"></label>
+      <label>أيام الجيم في الأسبوع<select id="f-days"><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
+      <label>الجنس<select id="f-sex"><option value="m">ذكر</option><option value="f">أنثى</option></select></label>
+      <label class="w">الهدف<select id="f-goal"><option value="recomp">وزن ثابت: عضل أكثر ودهون أقل</option><option value="lean">تضخيم نظيف: زيادة 5% فقط</option><option value="cut">تنشيف: نقص 15%</option></select></label>
+    </div><p id="fe" role="alert" class="ft" style="padding-block:8px 0"></p><button class="btn main" id="f-save" style="margin-top:8px">احسب من جديد</button></form>
+  </div></section>
+  <section class="blk sec"><div class="in"><h2>دهون الخصر والمعدة</h2>
+    <ul><li>ما فيه أكل ولا تمرين ينزّل الدهون من الخصر وحده. الجسم هو اللي يختار من وين يسحب، والخصر عند أغلب الرجال آخر مكان.</li>
+    <li>مع «وزن ثابت» العضل يزيد والدهون تنقص، فالميزان ما يتحرك. تقدّمك يبان في الخصر وفي أوزان التمرين، مو في الميزان.</li>
+    <li>قِس خصرك عند السرّة مرة في الأسبوع وسجله في «متابعتي». إذا زاد، التطبيق يقترح ينقص لك السعرات.</li>
+    <li>لو خصرك مليان الآن، ابدأ بهدف «تنشيف» 8 أسابيع، وبعدها ارجع إلى «وزن ثابت».</li></ul></div></section>
+  <section class="blk sec"><div class="in"><h2>طريقة الوزن</h2>
+    <ul><li>100 جم رز ناشف يصير حوالي 280 جم بعد الطبخ.</li><li>200 جم صدر دجاج ني يصير حوالي 150 جم بعد الطبخ.</li>
+    <li>الزيت اللي تطبخ فيه محسوب ضمن زيت الزيتون، لا تزيد فوقه.</li>
+    <li>يوم الراحة كُل نفس الكميات. العضل يُبنى وأنت مرتاح.</li>
+    <li>لو عندك سكري أو مشكلة كلى، راجع طبيبك قبل ما تغيّر أكلك.</li></ul></div></section>
+  <section class="blk sec"><div class="in"><h2>النسخة الاحتياطية</h2><p id="bk"></p>
+    <div class="btns" style="margin-top:10px"><button class="btn main" id="b-exp">احفظ نسخة</button><button class="btn" id="b-imp">استرجع نسخة</button></div></div></section>
+  <p class="in ft" id="off"></p>
+</section>
+
+<section id="v-progress" hidden>
+  <header class="hero"><div class="in"><h1 class="ttl" id="gt"></h1><p class="adv" id="ga"></p><button class="btn main" id="gb" hidden></button></div></header>
+  <section class="blk sec"><div class="in"><h2>سجّل قياسك</h2><p>الصباح قبل الأكل، مرتين أو ثلاث في الأسبوع. الخصر مرة تكفي.</p>
+    <form id="bf"><div class="frm"><label>الوزن (كجم)<input type="text" inputmode="decimal" id="b-kg" autocomplete="off"></label><label>الخصر عند السرّة (سم)<input type="text" inputmode="decimal" id="b-w" autocomplete="off"></label></div>
+    <p id="be" role="alert" class="ft" style="padding-block:8px 0"></p><button class="btn main" id="b-save" style="margin-top:8px">احفظ قياس اليوم</button></form></div></section>
+  <section class="blk sec"><div class="in ch">
+    <div class="fig"><h3>الوزن</h3><svg class="line" id="c1" role="img" aria-label="رسم الوزن"></svg><p class="cap" id="k1"></p></div>
+    <div class="fig"><h3>محيط الخصر</h3><svg class="line" id="c2" role="img" aria-label="رسم محيط الخصر"></svg><p class="cap" id="k2"></p></div></div></section>
+  <section class="blk sec"><div class="in"><h2>سعرات آخر 14 يوم</h2><p class="cap" id="k3"></p><div class="bars" id="bars"></div></div></section>
+  <section class="blk sec"><div class="in"><h2>القياسات</h2><div id="logs"></div></div></section>
+</section>
+</main>
+
+<nav aria-label="الأقسام"><div>
+<a href="#today" data-t="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M1.5 12h21M6 5v14M9.5 7.500v9M18 5v14M14.500 7.500v9"/></svg>اليوم</a>
+<a href="#plan" data-t="plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h14v18H5zM9 8h6M9 12h6M9 16h3"/></svg>خطتي</a>
+<a href="#progress" data-t="progress"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18M4 15l5-5 4 3 7-8"/></svg>متابعتي</a>
+</div></nav>
+
+<dialog id="dq" aria-labelledby="qn"><form method="dialog" class="sh" id="qf">
+  <header><h2 id="qn"></h2><button type="button" class="btn" data-x>إغلاق</button></header>
+  <div class="step"><button type="button" class="btn" id="qm" aria-label="أنقص">−</button><input type="text" inputmode="decimal" id="qi" aria-label="الكمية" autocomplete="off"><button type="button" class="btn" id="qp" aria-label="زِد">+</button></div>
+  <p class="kv" id="qk"></p>
+  <label class="chk" id="qa"><input type="checkbox" id="qc">خلّها كميتي الدائمة في الخطة</label>
+  <div class="btns"><button class="btn main" id="qs">احفظ</button><button type="button" class="btn" id="qr">رجّع كمية الخطة</button><button type="button" class="btn" id="qd">احذف</button></div>
+</form></dialog>
+
+<dialog id="da" aria-labelledby="an"><div class="sh">
+  <header><h2 id="an"></h2><button type="button" class="btn" data-x>إغلاق</button></header>
+  <input type="search" id="as" placeholder="ابحث: تمر، تونة، خبز" aria-label="ابحث عن أكل" autocomplete="off">
+  <div id="al"></div>
+  <details id="ad"><summary>أكل مو موجود؟ أضفه بنفسك</summary><form id="af"><div class="frm">
+    <label class="w">الاسم<input type="text" id="a-n" maxlength="40" autocomplete="off"></label>
+    <label>السعرات<input type="text" inputmode="decimal" id="a-k" autocomplete="off"></label><label>بروتين (جم)<input type="text" inputmode="decimal" id="a-p" autocomplete="off"></label>
+    <label>كارب (جم)<input type="text" inputmode="decimal" id="a-c" autocomplete="off"></label><label>دهون (جم)<input type="text" inputmode="decimal" id="a-f" autocomplete="off"></label></div>
+    <p id="ae" role="alert" class="ft" style="padding-block:8px 0"></p><button class="btn main" style="margin-top:8px">أضف</button></form></details>
+</div></dialog>
+<input type="file" id="file" accept=".json,application/json" hidden>
+<dialog id="dc" aria-labelledby="cn"><div class="sh"><h2 id="cn">تسترجع هذي النسخة؟</h2><p id="ct"></p><div class="btns"><button class="btn main" id="cy">استبدل</button><button class="btn" data-x>إلغاء</button></div></div></dialog>
+<div id="toast" role="status" hidden><span></span><button></button></div>
+
+<script src="core.js"></script>
+<script src="app.js"></script>
+</body></html>

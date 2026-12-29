@@ -1,0 +1,16 @@
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('fs'),path=require('path');
+const{FOODS,MEALS,BASE,START,energy,makePlan,sumOf,advise,clean,keyOf}=require('../core.js');
+const P={...START,kg:75,cm:175,age:30,days:5};
+test('الخطة توصل للهدف في كل الأهداف',()=>{for(const goal of['recomp','lean','cut'])for(const kg of[70,80,90]){const p={...P,kg,goal,adj:0},L=makePlan(p);assert.ok(Math.abs(sumOf(L)[0]-energy(p).target)<=25,goal+kg)}});
+test('البروتين بين 1.6 و2.6 جم لكل كيلو',()=>{for(const kg of[70,80,90,100]){const x=sumOf(makePlan({...P,kg}))[1]/kg;assert.ok(x>=1.6&&x<=2.6,kg+': '+x)}});
+test('كل صنف له أكل ووجبة، وقيمه منطقية',()=>{for(const b of BASE)assert.ok(FOODS[b.f]&&MEALS.some(m=>m.id===b.m));for(const[k,f]of Object.entries(FOODS)){const[c,p,h,t]=f.v;assert.ok(p+h+t<=101,k);assert.ok(Math.abs(p*4+h*4+t*9-c)<=Math.max(30,c*.2),k)}});
+test('الكمية الدائمة ثابتة والرز يعوّض',()=>{const L=makePlan({...P,adj:0,over:{chk:200}});assert.equal(L.find(x=>x.id==='chk').g,200);assert.ok(Math.abs(sumOf(L)[0]-energy({...P,adj:0}).target)<=25)});
+test('اقتراح التعديل حسب الوزن والخصر',()=>{const t=keyOf(20815),f=keyOf(20790),mk=(r,z)=>Array.from({length:6},(_,i)=>({date:keyOf(20800+i*3),kg:80+r*i*3/7,waist:i%5?0:85+(i?z:0)}));
+  const d=(r,z,g='recomp')=>advise(mk(r,z),{...P,goal:g},t,f).d;assert.deepEqual([d(0,0),d(.3,0),d(-.3,0),d(0,1.5),d(.2,0,'lean'),d(0,0,'lean'),d(-.6,0,'cut')],[0,-150,150,-150,0,150,0]);
+  assert.ok(advise(mk(0,0).slice(0,2),P,t,f).wait);assert.ok(advise(mk(0,0),P,t,'').wait)});
+test('النسخة التالفة تنظف والسليمة تبقى',()=>{assert.deepEqual(clean(null).days,{});assert.equal(clean({profile:{kg:'x'}}).profile.at,0);
+  const o=clean({profile:{...P,over:{chk:200,bad:1}},days:{'2026-12-29':{items:{oats:{on:true,g:80},zz:{on:true,g:1}},water:500,extra:[{id:'"><b',m:'am',n:'<b>',v:[100,1,1,1],g:50},{m:'no'}]},x:{}},body:{'2026-12-29':{kg:75,waist:900}}});
+  assert.deepEqual(o.profile.over,{chk:200});assert.deepEqual(Object.keys(o.days['2026-12-29'].items),['oats']);assert.equal(o.days['2026-12-29'].extra.length,1);assert.equal(o.days['2026-12-29'].extra[0].id,'b');assert.deepEqual(o.body['2026-12-29'],{date:'2026-12-29',kg:75});assert.deepEqual(clean(JSON.parse(JSON.stringify(o))),o)});
+test('قائمة العمل بدون إنترنت فيها كل ملفات التطبيق',()=>{const R=path.join(__dirname,'..'),sw=fs.readFileSync(path.join(R,'sw.js'),'utf8'),L=[...sw.match(/SHELL=\[([\s\S]*?)\]/)[1].matchAll(/'([^']+)'/g)].map(m=>m[1]).filter(f=>f!=='./').sort();
+  const real=['index.html','manifest.webmanifest','fonts.css','core.js','app.js',...['fonts','icons'].flatMap(d=>fs.readdirSync(path.join(R,d)).map(f=>d+'/'+f)).filter(f=>!f.endsWith('.txt'))].sort();assert.deepEqual(L,real)});
+test('ما فيه روابط خارجية يحتاجها التطبيق',()=>{for(const f of['index.html','app.js','core.js','fonts.css'])assert.doesNotMatch(fs.readFileSync(path.join(__dirname,'..',f),'utf8').replace(/http:\/\/www\.w3\.org\S*/g,''),/https?:\/\//,f)});
