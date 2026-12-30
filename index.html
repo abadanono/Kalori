@@ -59,6 +59,7 @@ button{cursor:pointer;background:none;border:0;padding:0;touch-action:manipulati
 .track{height:7px;border-radius:4px;background:rgb(255 255 255/.28);margin-top:4px;overflow:hidden}
 .track i{display:block;height:100%;border-radius:4px;background:#fff;transition:width .4s}
 .blk{background:var(--card);padding-block:16px;margin-bottom:10px}
+.stl{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;justify-content:space-between}.stl p{flex:1 1 220px;font-size:15px}
 .water{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 14px;align-items:center}
 .water h2{font-size:20px}.water p{font-size:15px;color:var(--mut)}
 .segs{display:flex;gap:3px;grid-column:1/-1}
@@ -183,6 +184,7 @@ details summary{min-height:44px;display:flex;align-items:center;font-weight:600;
     <svg id="bar" viewBox="0 0 360 128" role="img" aria-label="بار حديد، كل وجبة قرص يتعبّى لما تأكلها" data-en-l="A barbell. Each meal is a plate that fills up as you eat it"></svg></div>
     <div class="mac" id="mac"></div>
   </div></header>
+  <section class="blk" id="stale" hidden><div class="in stl"><p data-en="Your plan has changed since you started today. What you have eaten stays as it is.">خطتك تغيّرت بعد ما بدأت يومك. اللي أكلته يبقى مثل ما هو.</p><button class="btn" id="st-go" data-en="Use it today">طبّقها على اليوم</button></div></section>
   <section class="blk"><div class="in water">
     <div><h2 data-en="Water">الماء</h2><p id="wt"></p></div>
     <div class="segs" id="segs"></div>

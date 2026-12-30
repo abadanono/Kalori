@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('fs'),path=require('path');
-const{FOODS,MEALS,BASE,START,energy,makePlan,sumOf,advise,clean,keyOf}=require('../core.js');
+const{FOODS,MEALS,BASE,START,energy,makePlan,sumOf,advise,clean,keyOf,dayList,freeze,adopt,goalOf}=require('../core.js');
 const P={...START,kg:75,cm:175,age:30,days:5};
 test('الخطة توصل للهدف في كل الأهداف',()=>{for(const goal of['recomp','lean','cut'])for(const kg of[70,80,90]){const p={...P,kg,goal,adj:0},L=makePlan(p);assert.ok(Math.abs(sumOf(L)[0]-energy(p).target)<=25,goal+kg)}});
 test('البروتين بين 1.6 و2.6 جم لكل كيلو',()=>{for(const kg of[70,80,90,100]){const x=sumOf(makePlan({...P,kg}))[1]/kg;assert.ok(x>=1.6&&x<=2.6,kg+': '+x)}});
@@ -17,5 +17,16 @@ test('ما فيه روابط خارجية يحتاجها التطبيق',()=>{fo
 test('الانتقال للخطة 2 مرة وحدة، وتعديل المستخدم يبقى',()=>{const q=(o)=>clean({profile:{...P,pv:undefined,...o}}).profile.adj;assert.equal(q({adj:-110}),-260);assert.equal(q({adj:40}),40);assert.equal(q({adj:-110,pv:2}),-110);assert.equal(q({adj:-110,goal:'lean'}),-110)});
 test('الرز ما يتعدى 300 جم للوجبة على هدف ثبات الوزن',()=>{for(const kg of[70,80.5,88])assert.ok(makePlan({...P,kg,days:6}).filter(x=>x.f==='rice').every(x=>x.g<=300),kg)});
 test('السكوب 111 سعرة و26 جم بروتين',()=>{const[k,p]=sumOf([{v:FOODS.whey.v,g:30}]);assert.equal(Math.round(k),111);assert.equal(Math.round(p*10)/10,26)});
+test('خطة اليوم المثبتة ما تتغيّر، والتطبيق عليها يحفظ اللي انأكل',()=>{
+  const L=makePlan(P),t=energy(P).target,on=(d,m)=>{for(const x of dayList(d,L).filter(x=>x.m===m&&x.g>0))d.items[x.id]={on:true,g:x.g}},eat=d=>sumOf(dayList(d,L).filter(x=>d.items[x.id]?.on).map(x=>({...x,g:d.items[x.id].g})))[0];
+  const d=freeze({date:'2026-12-29',items:{},extra:[]},L,t);on(d,'am');on(d,'lun');
+  // خطة جديدة: رز أقل، وصنف مشال من الغداء، وصنف جديد في العشاء
+  const N=L.map(x=>x.id==='rice'||x.id==='rice2'?{...x,g:x.g-60}:x.id==='yog'?{...x,g:0}:x.id==='sal2'?{...x,g:300}:x);
+  assert.deepEqual(dayList(d,N),dayList(d,L));const e=eat(d);freeze(d,N,t);assert.equal(eat(d),e);assert.ok(d.plan.yog[0]>0);assert.equal(d.plan.rice2[0],N.find(x=>x.id==='rice2').g);
+  for(const m of MEALS)on(d,m.id);assert.ok(Math.abs(d.target-eat(d))<=45,d.target+' '+eat(d));
+  const c=clean({days:{'2026-12-29':JSON.parse(JSON.stringify(d))}}).days['2026-12-29'];assert.deepEqual(c.plan,d.plan);assert.equal(c.target,d.target);assert.equal(clean({days:{'2026-12-29':{plan:{oats:['x']},target:2000}}}).days['2026-12-29'].plan,undefined)});
+test('يوم قديم كل أصنافه معلّمة يصير كامل، والناقص يبقى ناقص',()=>{const L=makePlan(P),t=energy(P).target,left=d=>{const e=dayList(d,L).filter(x=>d.items[x.id]?.on).map(x=>({...x,g:d.items[x.id].g}));return d.target-sumOf(e)[0]};
+  const all=Object.fromEntries(L.filter(x=>x.g>0&&x.f!=='kiwi').map(x=>[x.id,{on:true,g:x.f==='rice'?x.g-20:x.g}]));all.org={on:true,g:130};all.apl={on:true,g:180};assert.ok(Math.abs(left(adopt({items:{...all}},L,t)))<=45);
+  delete all.chk;assert.ok(left(adopt({items:{...all}},L,t))>200)});
 test('كل نص له ترجمة إنجليزية',()=>{const A=/[\u0621-\u064A]/;for(const[k,f]of Object.entries(FOODS)){assert.ok(f.e&&!A.test(f.e),k);if(f.u)assert.ok(f.u.en&&f.u.ens,k)}for(const m of MEALS)assert.ok(m.e&&m.we&&!!m.tip===!!m.te,m.id);for(const b of BASE)assert.equal(!!b.why,!!b.ye,b.id);assert.equal(clean({lang:'en'}).lang,'en');assert.equal(clean({lang:'x'}).lang,'ar')});
 test('الصنف المشال من الخطة ما يطلع، ويبقى في الأيام القديمة',()=>{assert.equal(makePlan(P).find(x=>x.id==='milk2').g,0);assert.deepEqual(clean({days:{'2026-12-29':{items:{milk2:{on:true,g:250}}}}}).days['2026-12-29'].items,{milk2:{on:true,g:250}})});

@@ -24,18 +24,27 @@ const today=()=>{const d=new Date(Date.now()-108e5);return d.getFullYear()+'-'+S
 const fmt=(k,o)=>new Intl.DateTimeFormat(S.lang==='en'?'en-GB':'ar-u-ca-gregory-nu-latn',{timeZone:'UTC',...o}).format(new Date(k+'T12:00:00Z'));
 let tab='today',day=today(),last=today(),sel=null;
 const plan=()=>makePlan(S.profile);
-const goalK=L=>{const t=energy(S.profile).target,s=sumOf(L)[0];return Math.abs(t-s)<=45?t:rnd(s,10)};
+const goalK=L=>goalOf(L,energy(S.profile).target);
+const planOf=k=>dayList(S.days[k],plan());
+const goalDay=k=>S.days[k]?.plan?S.days[k].target:goalK(plan());
 const rec=k=>JSON.parse(JSON.stringify(S.days[k]||{date:k,items:{},extra:[],water:0}));
 function rows(k){
-  const r=rec(k),L=plan().map(x=>{const q=r.items[x.id]||{};return{...x,n:fname(x.f),g:q.g??x.g,pg:x.g,on:!!q.on}}).filter(x=>x.g>0||x.on);
+  const r=rec(k),L=planOf(k).map(x=>{const q=r.items[x.id]||{};return{...x,n:fname(x.f),g:q.g??x.g,pg:x.g,on:!!q.on}}).filter(x=>x.g>0||x.on);
   return[...L,...r.extra.map(x=>({...x,n:FOODS[x.f]?fname(x.f):x.n,on:true,ex:1}))];
 }
 const eaten=k=>sumOf(rows(k).filter(x=>x.on));
-function commit(r){S.days[r.date]=r;r.sum=eaten(r.date).map(x=>Math.round(x*10)/10);r.target=goalK(plan());save('d-'+r.date,r);render()}
+// أول ما يعلّم على أكل، خطة ذاك اليوم تتثبت. ولو ألغى كل شيء ترجع تتبع الخطة العامة
+function commit(r){
+  if(!Object.keys(r.items).length&&!r.extra.length){delete r.plan;delete r.target}else if(!r.plan)freeze(r,plan(),energy(S.profile).target);
+  S.days[r.date]=r;r.sum=eaten(r.date).map(x=>Math.round(x*10)/10);save('d-'+r.date,r);render();
+}
+// بعد ما يغيّر المستخدم خطته بنفسه، أو يضغط زر التطبيق
+function applyToday(){const k=today();if(!S.days[k]?.plan)return;const r=rec(k);freeze(r,plan(),energy(S.profile).target);commit(r)}
+const stale=()=>{const k=today(),d=S.days[k];if(day!==k||!d?.plan)return false;const f=freeze(JSON.parse(JSON.stringify(d)),plan(),energy(S.profile).target);const key=o=>JSON.stringify(Object.keys(o.plan).filter(i=>o.plan[i][0]>0).sort().map(i=>[i,o.plan[i]]));return key(f)!==key(d)};
 
 const PL=MEALS.map(m=>m.id);
 function buildBar(){
-  const L=plan(),kc=PL.map(m=>sumOf(L.filter(x=>x.m===m))[0]),tot=kc.reduce((a,b)=>a+b,0);let s='';
+  const L=planOf(day),kc=PL.map(m=>sumOf(L.filter(x=>x.m===m))[0]),tot=kc.reduce((a,b)=>a+b,0);let s='';
   s+='<rect x="0" y="59" width="122" height="10" fill="#e9e4e4"/><rect x="238" y="59" width="122" height="10" fill="#e9e4e4"/><rect x="0" y="65.500" width="360" height="3.500" fill="#8f8486"/><rect x="122" y="61" width="116" height="6" fill="#d5cdce"/>';
   s+='<path d="M140 61v6M146 61v6M152 61v6M158 61v6M164 61v6M196 61v6M202 61v6M208 61v6M214 61v6M220 61v6" stroke="#8f8486" stroke-width="1.500"/>';
   for(const x of[118,234])s+=`<rect x="${x}" y="50" width="8" height="28" rx="2" fill="#e9e4e4"/><rect x="${x}" y="68" width="8" height="10" rx="2" fill="#8f8486"/>`;
@@ -50,7 +59,7 @@ let barKey='';
 const unit=x=>FOODS[x.f]?.ml?tr('مل','ml'):tr('جم','g');
 function sub(x){const u=FOODS[x.f]?.u,k=x.v[0]*x.g/100,p=x.v[1]*x.g/100;return(u?count(Math.round(x.g/u.g*10)/10,u)+' · ':'')+f0(k)+tr(' سعرة',' kcal')+(p>=1?' · '+f0(p)+tr(' بروتين',' g protein'):'')}
 function drawToday(){
-  const R=rows(day),L=plan(),T=goalK(L),e=sumOf(R.filter(x=>x.on)),pt=sumOf(L),left=T-e[0],now=today();
+  const R=rows(day),L=planOf(day),T=goalDay(day),e=sumOf(R.filter(x=>x.on)),pt=sumOf(L),left=T-e[0],now=today();
   $('dname').textContent=day===now?tr('اليوم','Today'):dayNo(now)-dayNo(day)===1?tr('أمس','Yesterday'):fmt(day,dayNo(now)-dayNo(day)<7?{weekday:'long'}:{day:'numeric',month:'long'});
   $('next').disabled=day>=now;$('prev').disabled=dayNo(now)-dayNo(day)>=119;
   const done=Math.abs(left)<=25;
@@ -60,6 +69,7 @@ function drawToday(){
   const bk=JSON.stringify(L.map(x=>x.g));if(bk!==barKey){barKey=bk;$('bar').innerHTML=buildBar()}
   requestAnimationFrame(()=>{for(const m of PL){const a=R.filter(x=>x.m===m&&!x.ex),t=sumOf(a)[0],d=sumOf(a.filter(x=>x.on))[0];
     for(const g of $('bar').querySelectorAll(`[data-m=${m}]`))g.style.transform=`scaleY(${t?a.every(x=>x.on)?1:d/t:0})`}});
+  $('stale').hidden=!stale();
   const w=S.days[day]?.water||0;$('wt').textContent=f1(w/1000)+tr(' من ',' of ')+WATER/1000+tr(' لتر',' L')+(w>=WATER?tr('، تمام',', done'):'');
   $('segs').innerHTML=Array.from({length:12},(_,i)=>`<i class="${w>=(i+1)*250?'on':''}"></i>`).join('');$('wm').disabled=!w;
   $('meals').innerHTML=MEALS.map(m=>{const a=R.filter(x=>x.m===m.id),k=sumOf(a),all=a.length&&a.every(x=>x.on);
@@ -67,6 +77,7 @@ function drawToday(){
     ${a.map(x=>{const id=esc(x.id),n=esc(x.n);return`<div class="it ${x.on?'on':''}"><button class="ck" id="c-${id}" data-c="${id}" role="checkbox" aria-checked="${x.on}" aria-label="${tr('أكلت','Ate')} ${n}"><i>${CHECK}</i></button><div><b>${n}</b><small>${sub(x)}</small></div><button class="qty" id="q-${id}" data-q="${id}" aria-label="${tr('عدّل كمية','Edit amount of')} ${n}"><span class="num">${f0(x.g)}</span> ${unit(x)}</button></div>`}).join('')}
     <div class="mf"><button class="btn" id="all-${m.id}" data-all="${m.id}">${all?tr('ألغِ التعليم','Clear ticks'):tr('أكلتها كلها','Ate it all')}</button><button class="btn" id="add-${m.id}" data-add="${m.id}">${tr('أضف أكل ثاني','Add other food')}</button></div></div></section>`}).join('');
 }
+$('st-go').onclick=()=>{applyToday();toast(tr('طبّقت الخطة الجديدة على اليوم','New plan applied to today'))};
 $('prev').onclick=()=>{day=keyOf(dayNo(day)-1);render()};
 $('next').onclick=()=>{if(day<today())day=keyOf(dayNo(day)+1);render()};
 const water=d=>{const r=rec(day);r.water=clamp((r.water||0)+d,0,8000);commit(r)};
@@ -99,7 +110,7 @@ $('qf').onsubmit=e=>{
   if(Q.fresh){if(g>0)r.extra.push({id:x.id,m:x.m,f:x.f,n:x.n,v:x.v,g})}
   else if(x.ex){r.extra=r.extra.map(y=>y.id===x.id?{...y,g}:y).filter(y=>y.g>0)}
   else{
-    if($('qc').checked){save('profile',{...S.profile,over:{...S.profile.over,[x.id]:g}});if(x.on)r.items[x.id]={on:g>0,g};else delete r.items[x.id]}
+    if($('qc').checked){save('profile',{...S.profile,over:{...S.profile.over,[x.id]:g}});if(x.on)r.items[x.id]={on:g>0,g};else delete r.items[x.id];if(r.plan&&r.date===today()){freeze(r,plan(),energy(S.profile).target);r.plan[x.id]=[g,...x.v];r.target=goalOf(dayList(r,null),energy(S.profile).target)}}
     else r.items[x.id]={on:x.on&&g>0,g};
   }
   commit(r);$('dq').close();
@@ -140,7 +151,7 @@ function drawPlan(){
   for(const[i,v]of[['f-kg',p.kg],['f-cm',p.cm],['f-age',p.age],['f-days',p.days],['f-sex',p.sex],['f-goal',p.goal]])if(!touched.has(i)&&document.activeElement!==$(i))$(i).value=v;
 }
 const touched=new Set();document.addEventListener('input',e=>e.target.id&&touched.add(e.target.id));
-$('rst').onclick=()=>{const old=S.profile.over;save('profile',{...S.profile,over:{}});render();toast(tr('رجعت كميات الخطة','Plan amounts restored'),()=>{save('profile',{...S.profile,over:old});render()})};
+$('rst').onclick=()=>{const old=S.profile.over;save('profile',{...S.profile,over:{}});applyToday();render();toast(tr('رجعت كميات الخطة','Plan amounts restored'),()=>{save('profile',{...S.profile,over:old});applyToday();render()})};
 function readForm(x){
   const kg=num($(x+'kg').value),cm=num($(x+'cm').value),age=num($(x+'age').value);
   const bad=!(kg>=35&&kg<=250)?tr('اكتب وزنك بالكيلو، مثل 75.5','Enter your weight in kg, like 75.5'):!(cm>=130&&cm<=230)?tr('اكتب طولك بالسنتيمتر، مثل 170','Enter your height in cm, like 170'):!(age>=18&&age<=90)?tr('هذي الحسبة لعمر 18 سنة وفوق.','These sums are for ages 18 and over.'):'';
@@ -150,7 +161,7 @@ $('pf').onsubmit=e=>{
   e.preventDefault();const{bad,v}=readForm('f-');$('fe').textContent=bad;if(bad)return;
   const p=S.profile,n={...p,...v};
   if(v.goal!==p.goal){n.adj=v.goal===START.goal?START.adj:0;n.adjAt=today()}
-  save('profile',n);for(const i of['f-kg','f-cm','f-age','f-days','f-sex','f-goal'])touched.delete(i);document.activeElement?.blur();render();scrollTo(0,0);toast(tr('هدفك الجديد ','New target: ')+f0(goalK(plan()))+tr(' سعرة',' kcal'));
+  save('profile',n);for(const i of['f-kg','f-cm','f-age','f-days','f-sex','f-goal'])touched.delete(i);document.activeElement?.blur();applyToday();render();scrollTo(0,0);toast(tr('هدفك الجديد ','New target: ')+f0(goalK(plan()))+tr(' سعرة',' kcal'));
 };
 $('sf').onsubmit=e=>{
   e.preventDefault();const{bad,v}=readForm('s-');$('s-e').textContent=bad;if(bad)return;
@@ -214,7 +225,7 @@ for(const id of['c1','c2']){const mv=e=>{const c=charts[id];if(!c?.xy||!c.P.leng
 const ro=new ResizeObserver(()=>{line('c1');line('c2')});ro.observe($('c1'));
 $('bars').onclick=e=>{const b=e.target.closest('[data-k]');if(b){sel=b.dataset.k;render()}};
 $('k3').onclick=e=>{const b=e.target.closest('[data-go]');if(b){day=b.dataset.go;go('today')}};
-$('gb').onclick=()=>{const p=S.profile,o={adj:p.adj,adjAt:p.adjAt};save('profile',{...p,adj:(p.adj||0)+step,adjAt:today()});render();toast(tr('هدفك صار ','Your target is now ')+f0(goalK(plan()))+tr(' سعرة',' kcal'),()=>{save('profile',{...S.profile,...o});render()})};
+$('gb').onclick=()=>{const p=S.profile,o={adj:p.adj,adjAt:p.adjAt};save('profile',{...p,adj:(p.adj||0)+step,adjAt:today()});applyToday();render();toast(tr('هدفك صار ','Your target is now ')+f0(goalK(plan()))+tr(' سعرة',' kcal'),()=>{save('profile',{...S.profile,...o});applyToday();render()})};
 $('bf').onsubmit=e=>{
   e.preventDefault();const a=$('b-kg').value.trim(),b=$('b-w').value.trim(),kg=a?num(a):null,waist=b?num(b):null;
   const bad=!a&&!b?tr('اكتب الوزن أو الخصر.','Enter a weight or a waist size.'):a&&!(kg>=35&&kg<=250)?tr('اكتب وزنك بالكيلو، مثل 75.5','Enter your weight in kg, like 75.5'):b&&!(waist>=45&&waist<=200)?tr('اكتب محيط خصرك بالسنتيمتر، مثل 86','Enter your waist in cm, like 86'):'';
@@ -251,6 +262,7 @@ function route(){const t=location.hash.slice(1),n=['today','plan','progress'].in
 addEventListener('hashchange',route);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)return;const n=today();if(n!==last){if(day===last)day=n;last=n;render()}});
 addEventListener('storage',e=>{if(e.key===LS){try{S=clean(JSON.parse(e.newValue));barKey='';setLang();render()}catch{}}});
+if(S.profile.at){let n=0;for(const[k,d]of Object.entries(S.days))if(k<today()&&!d.plan&&Object.values(d.items).some(x=>x.on)){adopt(d,plan(),energy(S.profile).target);n=1}if(n)keep()}
 setLang();route();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>setTimeout(()=>{if(S.profile.at)offline()},800)).catch(()=>{});
 navigator.storage?.persist?.().catch(()=>{});

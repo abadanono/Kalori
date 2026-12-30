@@ -1,6 +1,6 @@
 /* يحفظ التطبيق كامل على الجوال من أول فتحة، وبعدها ما يحتاج إنترنت.
    مع كل تحديث غيّر VERSION عشان الجوال ياخذ الملفات الجديدة. */
-const VERSION='saarati-11';
+const VERSION='saarati-12';
 const SHELL=['./','index.html','manifest.webmanifest','fonts.css','core.js','app.js',
   'fonts/changa-arabic-600-normal.woff2','fonts/changa-arabic-700-normal.woff2','fonts/changa-latin-600-normal.woff2','fonts/changa-latin-700-normal.woff2',
   'fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2','fonts/ibm-plex-sans-arabic-arabic-500-normal.woff2','fonts/ibm-plex-sans-arabic-arabic-600-normal.woff2','fonts/ibm-plex-sans-arabic-arabic-700-normal.woff2',

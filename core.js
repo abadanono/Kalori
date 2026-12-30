@@ -115,6 +115,26 @@ function makePlan(p){
   if(gap()>25)flex(['rice','rice2'],120,450,10);
   return L;
 }
+// هدف اليوم من خطته: الرقم المحسوب إذا قريب، وإلا مجموع الأصناف
+const goalOf=(L,t)=>{const s=sumOf(L)[0];return Math.abs(t-s)<=45?t:rnd(s,10)};
+// خطة يوم بدأ فيه المستخدم: تبقى ثابتة لو تغيّرت الخطة العامة
+const dayList=(d,L)=>d&&d.plan?BASE.filter(b=>d.plan[b.id]).map(b=>({...b,g:d.plan[b.id][0],v:d.plan[b.id].slice(1)})):L;
+// يطبّق الخطة الجديدة على يوم بدأ: اللي انأكل يبقى كما هو، والوجبة المكتملة ما تتغيّر
+function freeze(d,L,t){
+  const old=dayList(d,null),on=id=>!!(d.items[id]&&d.items[id].on),P={},put=x=>{P[x.id]=[x.g,...x.v]};
+  const full=new Set(old?MEALS.filter(m=>{const a=old.filter(x=>x.m===m.id&&(x.g>0||on(x.id)));return a.length&&a.every(x=>on(x.id))}).map(m=>m.id):[]);
+  for(const x of L)if(!full.has(x.m))put(x);
+  for(const x of old||[])if(full.has(x.m)||on(x.id))put(x);
+  d.plan=P;d.target=goalOf(dayList(d,null),t);return d;
+}
+// صنف مشال: والأصناف اللي حلّت محله
+const SWAP={org:['kw'],apl:['kw2'],sal:['yog','veg','kw'],sal2:['kw2']};
+// يوم قديم انسجل قبل تثبيت الخطط: خطته هي الكميات اللي علّم عليها، ومعها اللي ما علّم عليه
+function adopt(d,L,t){
+  const on=id=>!!(d.items[id]&&d.items[id].on),gone=new Set(L.filter(x=>!x.g&&on(x.id)).flatMap(x=>SWAP[x.id]||[]));d.plan={};
+  for(const x of L)if(on(x.id))d.plan[x.id]=[d.items[x.id].g,...x.v];else if(x.g>0&&!gone.has(x.id))d.plan[x.id]=[x.g,...x.v];
+  d.target=goalOf(dayList(d,null),t);return d;
+}
 const dayNo=k=>{const[y,m,d]=k.split('-').map(Number);return Math.round(Date.UTC(y,m-1,d)/864e5)};
 const keyOf=n=>new Date(n*864e5).toISOString().slice(0,10);
 function slope(ps){const n=ps.length,mx=ps.reduce((a,p)=>a+p.x,0)/n,my=ps.reduce((a,p)=>a+p.y,0)/n,q=ps.reduce((a,p)=>a+(p.x-mx)**2,0);
@@ -150,10 +170,12 @@ function clean(o){
     for(const b of BASE){const q=d.items?.[b.id];if(q&&okN(q.g,0,3000))n.items[b.id]={on:!!q.on,g:q.g}}
     for(const x of Array.isArray(d.extra)?d.extra.slice(0,60):[])if(x&&MEALS.some(m=>m.id===x.m)&&okN(x.g,0,3000)&&Array.isArray(x.v)&&x.v.length===4&&x.v.every(v=>okN(v,0,5000)))
       n.extra.push({id:String(x.id).replace(/[^\w-]/g,'').slice(0,40)||'x'+n.extra.length,m:x.m,f:FOODS[x.f]?x.f:'own',n:String(x.n||'').slice(0,60),v:x.v,g:x.g});
+    // خطة اليوم المثبتة: [الكمية، ثم القيم لكل 100]
+    if(okN(d.target,300,9000)&&d.plan&&typeof d.plan==='object'){n.plan={};n.target=d.target;for(const b of BASE){const q=d.plan[b.id];if(Array.isArray(q)&&q.length===5&&okN(q[0],0,3000)&&q.every(v=>okN(v,0,3000)))n.plan[b.id]=q}if(!Object.keys(n.plan).length){delete n.plan;delete n.target}}
     if(Array.isArray(d.sum)&&d.sum.length===4&&d.sum.every(v=>okN(v,0,50000)))n.sum=d.sum;
     s.days[k]=n}
   for(const[k,b]of Object.entries(o.body||{}))if(DAY.test(k)&&b){const n={date:k};if(okN(b.kg,35,250))n.kg=b.kg;if(okN(b.waist,45,200))n.waist=b.waist;if(n.kg||n.waist)s.body[k]=n}
   if(DAY.test(o.backup))s.backup=o.backup;
   return s;
 }
-if(typeof module!=='undefined')module.exports={FOODS,MEALS,BASE,START,energy,makePlan,sumOf,advise,clean,keyOf,dayNo};
+if(typeof module!=='undefined')module.exports={FOODS,MEALS,BASE,START,energy,makePlan,sumOf,advise,clean,dayList,freeze,adopt,goalOf,keyOf,dayNo};
