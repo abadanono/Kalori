@@ -62,13 +62,19 @@ function drawToday(){
   const R=rows(day),L=planOf(day),T=goalDay(day),e=sumOf(R.filter(x=>x.on)),pt=sumOf(L),left=T-e[0],now=today();
   $('dname').textContent=day===now?tr('اليوم','Today'):dayNo(now)-dayNo(day)===1?tr('أمس','Yesterday'):fmt(day,dayNo(now)-dayNo(day)<7?{weekday:'long'}:{day:'numeric',month:'long'});
   $('next').disabled=day>=now;$('prev').disabled=dayNo(now)-dayNo(day)>=119;
-  const done=Math.abs(left)<=25;
+  // وش الناقص: الأصناف اللي ما انعلّم عليها، أو اللي كميتها أقل من الخطة
+  const un=R.filter(x=>!x.on),less=R.filter(x=>x.on&&!x.ex&&x.pg-x.g>0).map(x=>({...x,d:x.v[0]*(x.pg-x.g)/100})).filter(x=>x.d>=10),mk=x=>x.v[0]*x.g/100,sep=tr('، ',', '),near=day<now||un.length<=4;
+  // هدف اليوم مقرّب، فاليوم اللي كل أصنافه معلّمة بكمياتها كامل
+  const done=Math.abs(left)<=(!un.length&&!less.length&&!R.some(x=>x.ex)?50:25);
   $('left').textContent=f0(done?e[0]:Math.abs(left));
   $('leftl').textContent=done?tr('سعرة، كمّلت يومك','kcal, day complete'):left>0?tr('سعرة باقية من ','kcal left of ')+f0(T):tr('سعرة فوق هدفك ','kcal over your ')+f0(T);
   $('mac').innerHTML=MAC().map(([n,i])=>`<div><b>${n}</b><span><i>${f0(e[i])}</i> ${tr('من','of')} ${f0(pt[i])} ${tr('جم','g')}</span><div class="track"><i style="width:${clamp(e[i]/pt[i]*100,0,100)}%"></i></div></div>`).join('');
   const bk=JSON.stringify(L.map(x=>x.g));if(bk!==barKey){barKey=bk;$('bar').innerHTML=buildBar()}
   requestAnimationFrame(()=>{for(const m of PL){const a=R.filter(x=>x.m===m&&!x.ex),t=sumOf(a)[0],d=sumOf(a.filter(x=>x.on))[0];
     for(const g of $('bar').querySelectorAll(`[data-m=${m}]`))g.style.transform=`scaleY(${t?a.every(x=>x.on)?1:d/t:0})`}});
+  $('miss').hidden=done||left<=0||!R.some(x=>x.on)||!near||!(un.length||less.length);
+  $('miss-t').textContent=un.length?tr('ما علّمت على: ','Not ticked: ')+un.map(x=>x.n.replace(/ \(.*\)/,'')+' '+mname(MEALS.find(m=>m.id===x.m))+' ('+f0(mk(x))+')').join(sep):tr('كل الأصناف معلّمة، والفرق من كميات أقل من الخطة: ','Everything is ticked. The gap is from smaller amounts: ')+less.map(x=>x.n.replace(/ \(.*\)/,'')+' (−'+f0(x.d)+')').join(sep);
+  $('miss-go').hidden=!un.length;$('miss-go').textContent=tr('أكلتها','I ate these');
   $('stale').hidden=!stale();
   const w=S.days[day]?.water||0;$('wt').textContent=f1(w/1000)+tr(' من ',' of ')+WATER/1000+tr(' لتر',' L')+(w>=WATER?tr('، تمام',', done'):'');
   $('segs').innerHTML=Array.from({length:12},(_,i)=>`<i class="${w>=(i+1)*250?'on':''}"></i>`).join('');$('wm').disabled=!w;
@@ -77,6 +83,7 @@ function drawToday(){
     ${a.map(x=>{const id=esc(x.id),n=esc(x.n);return`<div class="it ${x.on?'on':''}"><button class="ck" id="c-${id}" data-c="${id}" role="checkbox" aria-checked="${x.on}" aria-label="${tr('أكلت','Ate')} ${n}"><i>${CHECK}</i></button><div><b>${n}</b><small>${sub(x)}</small></div><button class="qty" id="q-${id}" data-q="${id}" aria-label="${tr('عدّل كمية','Edit amount of')} ${n}"><span class="num">${f0(x.g)}</span> ${unit(x)}</button></div>`}).join('')}
     <div class="mf"><button class="btn" id="all-${m.id}" data-all="${m.id}">${all?tr('ألغِ التعليم','Clear ticks'):tr('أكلتها كلها','Ate it all')}</button><button class="btn" id="add-${m.id}" data-add="${m.id}">${tr('أضف أكل ثاني','Add other food')}</button></div></div></section>`}).join('');
 }
+$('miss-go').onclick=()=>{const d=day,r=rec(d),u=rows(d).filter(x=>!x.on);for(const x of u)r.items[x.id]={on:true,g:x.g};commit(r);toast(tr('علّمت عليها','Ticked'),()=>{const r=rec(d);for(const x of u)delete r.items[x.id];commit(r)})};
 $('st-go').onclick=()=>{applyToday();toast(tr('طبّقت الخطة الجديدة على اليوم','New plan applied to today'))};
 $('prev').onclick=()=>{day=keyOf(dayNo(day)-1);render()};
 $('next').onclick=()=>{if(day<today())day=keyOf(dayNo(day)+1);render()};
@@ -185,7 +192,7 @@ $('file').onchange=async()=>{
 };
 function restore(){const old=S,had=S.profile.at;S={...incoming,lang:S.lang};$('dc').close();barKey='';touched.clear();if(!keep()){S=old;return}route();toast(tr('انرجعت النسخة','Backup restored'),had?()=>{S=old;barKey='';keep();render()}:null)}
 $('cy').onclick=restore;
-async function offline(){const ok=!!navigator.serviceWorker?.controller&&(await caches.keys().catch(()=>[])).some(k=>k.startsWith('saarati-'));$('off').textContent=ok?tr('جاهز للعمل بدون إنترنت.','Ready to work offline.'):tr('لسه ما انحفظ للعمل بدون إنترنت. خلّ التطبيق مفتوح لحظة مع اتصال.','Not saved for offline use yet. Keep the app open for a moment while online.')}
+async function offline(){const ok=!!navigator.serviceWorker?.controller&&(await caches.keys().catch(()=>[])).some(k=>k.startsWith('saarati-'));$('off').textContent=(ok?tr('جاهز للعمل بدون إنترنت.','Ready to work offline.'):tr('لسه ما انحفظ للعمل بدون إنترنت. خلّ التطبيق مفتوح لحظة مع اتصال.','Not saved for offline use yet. Keep the app open for a moment while online.'))+tr(' النسخة ',' Version ')+VER}
 
 /* ---------- متابعتي ---------- */
 const bodyList=()=>Object.values(S.body).sort((a,b)=>a.date<b.date?-1:1);
@@ -263,7 +270,17 @@ addEventListener('hashchange',route);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)return;const n=today();if(n!==last){if(day===last)day=n;last=n;render()}});
 addEventListener('storage',e=>{if(e.key===LS){try{S=clean(JSON.parse(e.newValue));barKey='';setLang();render()}catch{}}});
 if(S.profile.at){let n=0;for(const[k,d]of Object.entries(S.days))if(k<today()&&!d.plan&&Object.values(d.items).some(x=>x.on)){adopt(d,plan(),energy(S.profile).target);n=1}if(n)keep()}
+try{const d=sessionStorage.getItem('saarati-day');if(/^\d{4}-\d\d-\d\d$/.test(d)&&d<=today())day=d;sessionStorage.removeItem('saarati-day');if(sessionStorage.getItem('saarati-new')){sessionStorage.removeItem('saarati-new');setTimeout(()=>toast(tr('تحدّث التطبيق','App updated')),300)}}catch{}
 setLang();route();
-if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>setTimeout(()=>{if(S.profile.at)offline()},800)).catch(()=>{});
+if('serviceWorker'in navigator){
+  // التحديث ينزل لحاله: لما تجهز نسخة جديدة تنعاد الصفحة، إلا إذا كان المستخدم يكتب
+  const SW=navigator.serviceWorker;let had=!!SW.controller,wait=false;
+  const busy=()=>document.querySelector('dialog[open]')||/INPUT|SELECT/.test(document.activeElement?.tagName||'')||['b-kg','b-w'].some(i=>$(i).value);
+  const swap=()=>{if(wait&&!busy()){wait=false;try{sessionStorage.setItem('saarati-day',day);sessionStorage.setItem('saarati-new','1')}catch{}location.reload()}};
+  SW.addEventListener('controllerchange',()=>{if(!had){had=true;return}wait=true;swap()});
+  SW.register('sw.js').then(r=>{document.addEventListener('visibilitychange',()=>{if(!document.hidden){swap();r.update().catch(()=>{})}})}).catch(()=>{});
+  SW.ready.then(()=>setTimeout(()=>{if(S.profile.at)offline()},800)).catch(()=>{});
+  setInterval(swap,4000);
+}
 navigator.storage?.persist?.().catch(()=>{});
 }

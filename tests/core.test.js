@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('fs'),path=require('path');
-const{FOODS,MEALS,BASE,START,energy,makePlan,sumOf,advise,clean,keyOf,dayList,freeze,adopt,goalOf}=require('../core.js');
+const{VER,FOODS,MEALS,BASE,START,energy,makePlan,sumOf,advise,clean,keyOf,dayList,freeze,adopt,goalOf}=require('../core.js');
 const P={...START,kg:75,cm:175,age:30,days:5};
 test('الخطة توصل للهدف في كل الأهداف',()=>{for(const goal of['recomp','lean','cut'])for(const kg of[70,80,90]){const p={...P,kg,goal,adj:0},L=makePlan(p);assert.ok(Math.abs(sumOf(L)[0]-energy(p).target)<=25,goal+kg)}});
 test('البروتين بين 1.6 و2.6 جم لكل كيلو',()=>{for(const kg of[70,80,90,100]){const x=sumOf(makePlan({...P,kg}))[1]/kg;assert.ok(x>=1.6&&x<=2.6,kg+': '+x)}});
@@ -13,6 +13,7 @@ test('النسخة التالفة تنظف والسليمة تبقى',()=>{asser
   assert.deepEqual(o.profile.over,{chk:200});assert.deepEqual(Object.keys(o.days['2026-12-29'].items),['oats']);assert.equal(o.days['2026-12-29'].extra.length,1);assert.equal(o.days['2026-12-29'].extra[0].id,'b');assert.deepEqual(o.body['2026-12-29'],{date:'2026-12-29',kg:75});assert.deepEqual(clean(JSON.parse(JSON.stringify(o))),o)});
 test('قائمة العمل بدون إنترنت فيها كل ملفات التطبيق',()=>{const R=path.join(__dirname,'..'),sw=fs.readFileSync(path.join(R,'sw.js'),'utf8'),L=[...sw.match(/SHELL=\[([\s\S]*?)\]/)[1].matchAll(/'([^']+)'/g)].map(m=>m[1]).filter(f=>f!=='./').sort();
   const real=['index.html','manifest.webmanifest','fonts.css','core.js','app.js',...['fonts','icons'].flatMap(d=>fs.readdirSync(path.join(R,d)).map(f=>d+'/'+f)).filter(f=>!f.endsWith('.txt'))].sort();assert.deepEqual(L,real)});
+test('رقم النسخة واحد في الملفين',()=>assert.match(fs.readFileSync(path.join(__dirname,'..','sw.js'),'utf8'),new RegExp(`VERSION='saarati-${VER}'`)));
 test('ما فيه روابط خارجية يحتاجها التطبيق',()=>{for(const f of['index.html','app.js','core.js','fonts.css'])assert.doesNotMatch(fs.readFileSync(path.join(__dirname,'..',f),'utf8').replace(/http:\/\/www\.w3\.org\S*/g,''),/https?:\/\//,f)});
 test('الانتقال للخطة 2 مرة وحدة، وتعديل المستخدم يبقى',()=>{const q=(o)=>clean({profile:{...P,pv:undefined,...o}}).profile.adj;assert.equal(q({adj:-110}),-260);assert.equal(q({adj:40}),40);assert.equal(q({adj:-110,pv:2}),-110);assert.equal(q({adj:-110,goal:'lean'}),-110)});
 test('الرز ما يتعدى 300 جم للوجبة على هدف ثبات الوزن',()=>{for(const kg of[70,80.5,88])assert.ok(makePlan({...P,kg,days:6}).filter(x=>x.f==='rice').every(x=>x.g<=300),kg)});

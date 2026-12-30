@@ -1,3 +1,5 @@
+// رقم النسخة، ونفسه في sw.js
+const VER=13;
 // الأكل والحسابات. القيم لكل 100 جم (أو 100 مل): [سعرات، بروتين، كارب، دهون]
 // n بالعربي و e بالإنجليزي، ومثلها w/we و tip/te و why/ye
 const U=(g,one,two,few,en,ens)=>({g,one,two,few,en,ens});
@@ -178,4 +180,4 @@ function clean(o){
   if(DAY.test(o.backup))s.backup=o.backup;
   return s;
 }
-if(typeof module!=='undefined')module.exports={FOODS,MEALS,BASE,START,energy,makePlan,sumOf,advise,clean,dayList,freeze,adopt,goalOf,keyOf,dayNo};
+if(typeof module!=='undefined')module.exports={VER,FOODS,MEALS,BASE,START,energy,makePlan,sumOf,advise,clean,dayList,freeze,adopt,goalOf,keyOf,dayNo};
